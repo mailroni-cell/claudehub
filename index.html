@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClaudeHub // CUT METAL PLATE 3D COMMAND</title>
+  <title>ClaudeHub // METAL COMMAND</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
@@ -25,16 +25,18 @@
     :root {
       --primary: #ff3b30;
       --primary-dark: #5c0602;
-      --primary-glow: rgba(255, 59, 48, 0.36);
-      --edge-hi: rgba(255, 255, 255, 0.34);
-      --edge-mid: #7d8da8;
+      --primary-glow: rgba(255, 59, 48, 0.34);
+      --edge-hi: rgba(255, 255, 255, 0.42);
+      --edge-mid: #8899b8;
+      --bottom-lip: #b6c4dc;
     }
     body.theme-t1000 {
       --primary: #00d2ff;
       --primary-dark: #003b52;
-      --primary-glow: rgba(0, 210, 255, 0.36);
-      --edge-hi: rgba(215, 250, 255, 0.38);
-      --edge-mid: #6fa4bf;
+      --primary-glow: rgba(0, 210, 255, 0.34);
+      --edge-hi: rgba(215, 250, 255, 0.46);
+      --edge-mid: #74abc7;
+      --bottom-lip: #a8d8f0;
     }
     * { box-sizing: border-box; }
     body {
@@ -59,50 +61,55 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.025) 0%, rgba(0,0,0,0.48) 55%, rgba(0,0,0,0.92) 100%);
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.45) 58%, rgba(0,0,0,0.92) 100%);
     }
 
+    /* פלטת מתכת מרכזית עם קו תחתון ברור ודופן עבה */
     .heavy-plate {
       position: relative;
       background:
         radial-gradient(circle at 18% 12%, rgba(255,255,255,0.1), transparent 45%),
         repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px),
-        linear-gradient(165deg, rgba(56, 64, 82, 0.94) 0%, rgba(24, 29, 39, 0.96) 52%, rgba(10, 12, 17, 0.99) 100%);
-      border: 2px solid var(--edge-mid);
-      border-top-color: var(--edge-hi);
-      border-bottom-color: #05070a;
+        linear-gradient(165deg, rgba(60, 69, 88, 0.94) 0%, rgba(25, 30, 41, 0.96) 52%, rgba(11, 13, 19, 0.99) 100%);
+      border-top: 2px solid var(--edge-hi);
+      border-left: 2px solid var(--edge-mid);
+      border-right: 2px solid var(--edge-mid);
+      border-bottom: 3px solid var(--bottom-lip);
       border-radius: 22px;
       box-shadow:
-        0 34px 70px -14px rgba(0, 0, 0, 0.98),
-        0 12px 0 0 #05070a,
+        0 30px 60px -12px rgba(0, 0, 0, 0.98),
+        0 8px 0 0 #1c2230,
+        0 11px 0 0 #05070a,
         inset 0 2px 1px 0 var(--edge-hi),
-        inset 0 -6px 16px rgba(0, 0, 0, 0.92);
+        inset 0 -4px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* פלטה חתוכה ממתכת מלאה על כל האריח */
+    /* אריח מתכת מלא עם קו תחתון מודגש */
     .cut-metal-tile {
       position: relative;
       min-height: 410px;
       border-radius: 18px;
       overflow: hidden;
-      border: 2px solid #6b7b96;
-      border-top-color: rgba(255, 255, 255, 0.36);
-      border-bottom-color: #040507;
+      border-top: 2px solid rgba(255, 255, 255, 0.4);
+      border-left: 2px solid #7788a6;
+      border-right: 2px solid #7788a6;
+      border-bottom: 3px solid #aebdd6;
       box-shadow:
-        0 28px 56px -12px rgba(0, 0, 0, 0.98),
+        0 26px 50px -10px rgba(0, 0, 0, 0.98),
+        0 7px 0 0 #1b212e,
         0 10px 0 0 #040507,
-        inset 0 2px 1px rgba(255, 255, 255, 0.24),
-        inset 0 -4px 12px rgba(0, 0, 0, 0.88);
+        inset 0 2px 1px rgba(255, 255, 255, 0.25);
       transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .cut-metal-tile:hover {
       transform: translateY(-3px);
       border-color: var(--primary);
+      border-bottom-color: var(--primary);
       box-shadow:
-        0 34px 64px -10px rgba(0, 0, 0, 0.99),
+        0 32px 60px -8px rgba(0, 0, 0, 0.99),
+        0 7px 0 0 #1b212e,
         0 10px 0 0 #040507,
-        0 0 24px -6px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.32);
+        0 0 22px -6px var(--primary-glow);
     }
     .cut-metal-canvas-layer {
       position: absolute;
@@ -123,7 +130,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 1.45rem 1.55rem;
-      background: linear-gradient(180deg, rgba(10, 13, 19, 0.42) 0%, rgba(8, 10, 15, 0.64) 100%);
+      background: linear-gradient(180deg, rgba(10, 13, 19, 0.36) 0%, rgba(8, 10, 15, 0.58) 100%);
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
@@ -131,81 +138,88 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(180deg, rgba(32, 38, 52, 0.95) 0%, rgba(10, 12, 18, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(35, 42, 58, 0.96) 0%, rgba(11, 14, 21, 0.98) 100%);
       backdrop-filter: blur(16px);
-      border-bottom: 2px solid #475569;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-bottom: 3px solid var(--bottom-lip);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .telemetry-strip {
       position: relative;
       z-index: 30;
-      background: linear-gradient(180deg, #1e2433 0%, #090b10 100%);
-      border-bottom: 1px solid #3f4b63;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.94);
+      background: linear-gradient(180deg, #22293b 0%, #0a0d14 100%);
+      border-bottom: 2px solid #5c6b87;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.92);
     }
 
+    /* כפתורים מתכתיים עבים ומלוטשים עם קו תחתון בולט */
     .u-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, rgba(75, 87, 115, 0.92) 0%, rgba(38, 45, 61, 0.95) 52%, rgba(19, 23, 33, 0.98) 100%);
-      border: 1px solid #7586a8;
-      border-top-color: rgba(255, 255, 255, 0.4);
-      border-bottom-color: #090b10;
+      background: linear-gradient(180deg, #586687 0%, #2c3447 52%, #161b26 100%);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.48);
+      border-left: 1.5px solid #8697b8;
+      border-right: 1.5px solid #8697b8;
+      border-bottom: 2.5px solid #c4d2e8;
       box-shadow:
-        0 5px 0 0 #05070a,
-        0 10px 20px rgba(0, 0, 0, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        inset 0 -2px 5px rgba(0, 0, 0, 0.75);
+        0 5px 0 0 #0b0e14,
+        0 9px 18px rgba(0, 0, 0, 0.88),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.72);
       transition: transform 0.08s ease, box-shadow 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
       cursor: pointer;
     }
     .u-btn:hover {
-      filter: brightness(1.14);
+      filter: brightness(1.15);
       border-color: var(--primary);
-      box-shadow: 0 5px 0 0 #05070a, 0 0 16px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.35);
+      border-bottom-color: var(--primary);
+      box-shadow: 0 5px 0 0 #0b0e14, 0 0 16px var(--primary-glow), inset 0 1.5px 0 rgba(255,255,255,0.42);
     }
     .u-btn:active {
       transform: translateY(4px);
-      box-shadow: 0 1px 0 0 #05070a, 0 2px 6px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 1px 0 0 #0b0e14, 0 2px 6px rgba(0, 0, 0, 0.92);
     }
     .u-btn-active {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
       border-color: #ffffff !important;
+      border-bottom-color: #ffffff !important;
       color: #ffffff !important;
       transform: translateY(2px);
-      box-shadow: 0 3px 0 0 #05070a, 0 0 20px var(--primary-glow), inset 0 2px 4px rgba(255,255,255,0.45) !important;
+      box-shadow: 0 3px 0 0 #0b0e14, 0 0 20px var(--primary-glow), inset 0 2px 4px rgba(255,255,255,0.5) !important;
     }
     .u-btn-primary {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.48);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.58);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-bottom: 2.5px solid #ffd6d2;
       color: #ffffff;
       text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
       box-shadow:
-        0 6px 0 0 #05070a,
+        0 6px 0 0 #0b0e14,
         0 0 22px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.6);
+        inset 0 2px 1px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
       transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
       cursor: pointer;
     }
     .u-btn-primary:hover {
-      filter: brightness(1.12);
+      filter: brightness(1.13);
       transform: translateY(-1px);
-      box-shadow: 0 7px 0 0 #05070a, 0 0 28px var(--primary-glow);
+      box-shadow: 0 7px 0 0 #0b0e14, 0 0 28px var(--primary-glow);
     }
     .u-btn-primary:active {
       transform: translateY(5px);
-      box-shadow: 0 1px 0 0 #05070a;
+      box-shadow: 0 1px 0 0 #0b0e14;
     }
 
     .q-badge-btn {
       width: 34px;
       height: 34px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #64748b 0%, #1e293b 65%, #090d16 100%);
-      border: 1px solid #e2e8f0;
+      background: radial-gradient(circle at 30% 30%, #7888a6 0%, #232c3d 65%, #0b0f18 100%);
+      border: 1.5px solid #e2e8f0;
       color: #ffffff;
       font-family: 'Orbitron', monospace;
       font-weight: 800;
@@ -213,29 +227,33 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 0 #05070a, 0 5px 12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.45);
+      box-shadow: 0 3px 0 #0b0e14, 0 5px 12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.45);
       cursor: pointer;
     }
     .q-badge-btn:hover {
       background: radial-gradient(circle at 30% 30%, var(--primary) 0%, var(--primary-dark) 100%);
       border-color: #ffffff;
-      box-shadow: 0 3px 0 #05070a, 0 0 14px var(--primary-glow);
+      box-shadow: 0 3px 0 #0b0e14, 0 0 14px var(--primary-glow);
     }
 
     .hud-input {
       background: linear-gradient(180deg, #07090e 0%, #131823 100%);
-      border: 1px solid #52617d;
+      border-top: 1px solid #435069;
+      border-left: 1px solid #52617d;
+      border-right: 1px solid #52617d;
+      border-bottom: 2px solid #8fa1bf;
       box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .hud-input:focus {
       border-color: var(--primary);
+      border-bottom-color: var(--primary);
       box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.95), 0 0 14px var(--primary-glow);
       outline: none;
     }
     .core-emblem {
       background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 55%, #0f172a 100%);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 5px 0 #05070a, 0 0 22px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.75);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 5px 0 #0b0e14, 0 0 22px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.75);
     }
     .hud-dot {
       width: 10px;
@@ -258,7 +276,7 @@
       <div class="flex items-center gap-2.5 sm:gap-4">
         <span class="inline-flex items-center gap-2">
           <span class="hud-dot"></span>
-          <span id="hudSystemMode" class="font-cyber font-bold tracking-wider text-white text-xs sm:text-sm">CUT METAL 3D // ONLINE</span>
+          <span id="hudSystemMode" class="font-cyber font-bold tracking-wider text-white text-xs sm:text-sm">METAL COMMAND // ONLINE</span>
         </span>
         <span class="text-gray-500">|</span>
         <span class="font-bold">SAVED: <strong id="hudFavCounter" class="text-amber-300 text-sm">0</strong></span>
@@ -282,13 +300,13 @@
           <span id="syncStatusBadge" class="mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/75 border border-gray-500 text-gray-200 font-bold">💾 שמירה מקומית</span>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
-        <button onclick="playHudClick();toggleHudTheme()" id="hudThemeBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-cyber font-bold text-white">🤖 T-800 RED</button>
-        <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">🔑 טוקן GitHub</button>
-        <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300">🔄 סנכרן</button>
-        <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-300">★ שמורים (<span id="favCount">0</span>)</button>
-        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬇ ייצוא</button>
-        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬆ ייבוא</button>
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
+        <button onclick="playHudClick();toggleHudTheme()" id="hudThemeBtn" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-cyber font-bold text-white">🤖 T-800 RED</button>
+        <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-100">🔑 טוקן GitHub</button>
+        <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-300">🔄 סנכרן</button>
+        <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300">★ שמורים (<span id="favCount">0</span>)</button>
+        <button onclick="playHudClick();exportFavorites()" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬇ ייצוא</button>
+        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬆ ייבוא</button>
         <input id="importFileInput" type="file" accept=".json,application/json" onchange="importFavorites(event)" class="hidden" />
       </div>
     </div>
@@ -299,7 +317,6 @@
     <section class="heavy-plate p-4 sm:p-7 mb-8">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
         <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-white drop-shadow">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
-        <span class="text-xs sm:text-sm text-gray-300 font-medium">פלטות מתכת חתוכות עם מסמרות • לחץ על <span class="inline-block px-2 py-0.5 rounded-full bg-gray-800 border border-gray-400 font-cyber font-bold text-white">?</span> להסבר</span>
       </div>
 
       <div id="topicsBar" class="flex flex-wrap gap-2.5 sm:gap-3 mb-6"></div>
@@ -422,7 +439,7 @@
       activeAccentHex = isT1000 ? 0x00d2ff : 0xff3b30;
       document.body.classList.toggle('theme-t1000', isT1000);
       document.getElementById('hudThemeBtn').textContent = isT1000 ? '💧 T-1000 CYAN' : '🤖 T-800 RED';
-      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 METAL // ONLINE' : 'CUT METAL 3D // ONLINE';
+      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 METAL // ONLINE' : 'METAL COMMAND // ONLINE';
       if (window.updateSceneAccent) window.updateSceneAccent(activeAccentHex);
       renderCards(favMode ? favorites : currentRepos);
     }
@@ -456,7 +473,6 @@
       } catch (e) {}
     }
 
-    // טקסטורת מתכת עדינה וקבועה (סיבי מיקרו-הברשה רכים וחספוס מאוזן)
     function createFineBrushedMetalTexture() {
       const size = 512;
       const canvas = document.createElement('canvas');
@@ -467,7 +483,6 @@
       ctx.fillStyle = '#7c8492';
       ctx.fillRect(0, 0, size, size);
 
-      // הברשה אופקית עדינה וקבועה
       for (let y = 0; y < size; y++) {
         const delta = Math.floor((Math.random() - 0.5) * 18);
         const base = 122 + delta;
@@ -475,7 +490,6 @@
         ctx.fillRect(0, y, size, 1);
       }
 
-      // מיקרו-גרעיניות מתכתית עדינה
       for (let i = 0; i < 4500; i++) {
         const x = Math.random() * size;
         const y = Math.random() * size;
@@ -599,7 +613,7 @@
       } catch (e) {}
     })();
 
-    // פלטה חתוכה ממתכת שממלאת את כל האריח, טקסטורה קבועה ועדינה, מסמרות בולטות והשתקפות רכה
+    // פלטה חתוכה ממתכת עם מסמרות בולטות וברורות בפינות והשתקפות רכה
     const activeTileCleanups = [];
     function mountCutMetalPlate(bgEl, cardEl) {
       try {
@@ -608,15 +622,12 @@
         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         bgEl.innerHTML = '';
         bgEl.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
         const aspect = width / Math.max(height, 1);
 
-        // שימוש במצלמה אורתוגרפית כדי שהפלטה החתוכה תמלא את כל שטח האריח בצורה אחידה ללא מסגרת מרכזית קטנה
         const frustumH = 6.2;
         const frustumW = frustumH * aspect;
         const camera = new THREE.OrthographicCamera(
@@ -627,14 +638,13 @@
         camera.position.set(0, 0, 8);
         camera.lookAt(0, 0, 0);
 
-        scene.add(new THREE.AmbientLight(0x374151, 1.35));
+        scene.add(new THREE.AmbientLight(0x475569, 1.55));
 
-        const keyLight = new THREE.DirectionalLight(0xf1f5f9, 1.55);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
         keyLight.position.set(3.5, 4.5, 6.0);
         scene.add(keyLight);
 
-        // תאורת מעבר עדינה מאוד שעוקבת אחרי העכבר בלי לסנוור
-        const softCursorLight = new THREE.PointLight(activeAccentHex, 0.85, 10);
+        const softCursorLight = new THREE.PointLight(activeAccentHex, 0.75, 10);
         softCursorLight.position.set(0, 0, 3.2);
         scene.add(softCursorLight);
 
@@ -642,7 +652,6 @@
         const h = frustumH * 0.485;
         const cornerCut = 0.24;
 
-        // פלטה חתוכה עם קטעי פינה חתוכים באלכסון ועובי ממשי
         const plateShape = new THREE.Shape();
         plateShape.moveTo(-w + cornerCut, -h);
         plateShape.lineTo(w - cornerCut, -h);
@@ -669,7 +678,7 @@
           map: fineMetalTex,
           bumpMap: fineMetalTex,
           bumpScale: 0.018,
-          metalness: 0.78,
+          metalness: 0.76,
           roughness: 0.46
         });
 
@@ -677,17 +686,18 @@
         const plateMesh = new THREE.Mesh(plateGeo, plateMat);
         plateGroup.add(plateMesh);
 
-        // מסמרות מתכת בולטות בפינות הפלטה החתוכה (קבועות על הפלטה ולא זזות מהמקום)
-        const rivetGeo = new THREE.SphereGeometry(0.11, 14, 10);
+        // מסמרות בהירות ובולטות ב-4 הפינות
+        const rivetGeo = new THREE.SphereGeometry(0.145, 16, 12);
         const rivetMat = new THREE.MeshStandardMaterial({
-          color: 0x9aa6b8,
-          map: fineMetalTex,
-          metalness: 0.86,
-          roughness: 0.34
+          color: 0xdbe5f4,
+          emissive: 0x1e293b,
+          emissiveIntensity: 0.35,
+          metalness: 0.88,
+          roughness: 0.28
         });
 
-        const padX = Math.min(0.42, w * 0.14);
-        const padY = Math.min(0.42, h * 0.12);
+        const padX = Math.min(0.44, w * 0.14);
+        const padY = Math.min(0.42, h * 0.11);
         const rivetCoords = [
           [-w + padX, h - padY],
           [w - padX, h - padY],
@@ -696,8 +706,8 @@
         ];
         rivetCoords.forEach(([rx, ry]) => {
           const rivet = new THREE.Mesh(rivetGeo, rivetMat);
-          rivet.scale.set(1, 1, 0.55);
-          rivet.position.set(rx, ry, 0.22);
+          rivet.scale.set(1, 1, 0.7);
+          rivet.position.set(rx, ry, 0.25);
           plateGroup.add(rivet);
         });
 
@@ -714,8 +724,8 @@
           const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
           targetLightX = nx * (w * 0.8);
           targetLightY = -ny * (h * 0.8);
-          targetTiltY = nx * 0.03;
-          targetTiltX = -ny * 0.025;
+          targetTiltY = nx * 0.025;
+          targetTiltX = -ny * 0.02;
         };
         const onLeave = () => {
           targetLightX = 0;
