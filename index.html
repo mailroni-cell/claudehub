@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClaudeHub // UNREAL TACTICAL HUD</title>
+  <title>ClaudeHub // CYBER METAL TACTICAL HUD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Heebo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+          fontFamily: {
+            sans: ['Heebo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            cyber: ['Orbitron', 'Heebo', 'sans-serif']
+          }
         }
       }
     }
@@ -20,20 +24,22 @@
   <style>
     :root {
       --primary: #ff3b30;
-      --primary-dark: #7a0c06;
-      --primary-glow: rgba(255, 59, 48, 0.55);
-      --rim-light: rgba(255, 255, 255, 0.22);
+      --primary-dark: #6b0803;
+      --primary-glow: rgba(255, 59, 48, 0.62);
+      --metal-hi: rgba(255, 255, 255, 0.28);
+      --metal-edge: #7b8ba8;
     }
     body.theme-t1000 {
       --primary: #00d2ff;
-      --primary-dark: #004e66;
-      --primary-glow: rgba(0, 210, 255, 0.55);
-      --rim-light: rgba(200, 245, 255, 0.28);
+      --primary-dark: #00445c;
+      --primary-glow: rgba(0, 210, 255, 0.62);
+      --metal-hi: rgba(210, 248, 255, 0.34);
+      --metal-edge: #6fa3bd;
     }
     * { box-sizing: border-box; }
     body {
-      background: #06070a;
-      color: #f1f5f9;
+      background: #050608;
+      color: #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
       user-select: none;
@@ -47,77 +53,130 @@
       z-index: 0;
       pointer-events: none;
     }
-    .quake-vignette {
+    .cyber-vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.82) 100%),
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
+        radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.86) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 4px);
     }
     .telemetry-strip {
       position: relative;
       z-index: 30;
-      background: linear-gradient(180deg, #161922 0%, #0b0d12 100%);
-      border-bottom: 1px solid #333b4d;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #1d222e 0%, #0a0c10 100%);
+      border-bottom: 1px solid #3c475c;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .hud-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(180deg, rgba(20, 24, 33, 0.92) 0%, rgba(11, 13, 18, 0.94) 100%);
-      backdrop-filter: blur(14px);
-      border-bottom: 2px solid #2b3242;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(27, 32, 44, 0.95) 0%, rgba(11, 13, 19, 0.97) 100%);
+      backdrop-filter: blur(16px);
+      border-bottom: 2px solid #3b465c;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
-    .armor-panel {
+    /* פלטות מתכת כבדות */
+    .metal-plate {
       position: relative;
       background:
-        repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 2px, transparent 2px, transparent 8px),
-        linear-gradient(160deg, rgba(34, 39, 51, 0.92) 0%, rgba(17, 20, 27, 0.95) 55%, rgba(10, 12, 16, 0.97) 100%);
-      border: 1px solid #475269;
-      border-top-color: #6b7a99;
-      border-bottom-color: #1a1f29;
+        radial-gradient(circle at 15% 10%, rgba(255,255,255,0.08), transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 2px, transparent 2px, transparent 7px),
+        repeating-linear-gradient(135deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 4px, transparent 4px, transparent 12px),
+        linear-gradient(165deg, rgba(46, 53, 69, 0.96) 0%, rgba(22, 26, 36, 0.98) 52%, rgba(11, 13, 18, 0.99) 100%);
+      border: 1.5px solid var(--metal-edge);
+      border-top-color: rgba(255,255,255,0.42);
+      border-bottom-color: #090b0f;
+      border-radius: 22px;
+      box-shadow:
+        0 28px 60px -12px rgba(0, 0, 0, 0.96),
+        0 10px 0 0 #06080b,
+        inset 0 2px 1px 0 var(--metal-hi),
+        inset 0 -4px 12px rgba(0, 0, 0, 0.9);
+    }
+    /* אריחי מתכת תעשייתיים */
+    .metal-tile {
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(255,255,255,0.07), transparent 45%),
+        repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 5px),
+        linear-gradient(170deg, rgba(50, 58, 76, 0.97) 0%, rgba(24, 29, 39, 0.98) 55%, rgba(12, 14, 20, 0.99) 100%);
+      border: 1.5px solid #586682;
+      border-top-color: rgba(255,255,255,0.38);
+      border-bottom-color: #090b0f;
       border-radius: 20px;
       box-shadow:
-        0 26px 55px -12px rgba(0, 0, 0, 0.92),
-        0 8px 0 0 #07090d,
-        inset 0 2px 1px 0 var(--rim-light),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.85);
+        0 22px 44px -10px rgba(0, 0, 0, 0.95),
+        0 9px 0 0 #06080c,
+        inset 0 2px 1px 0 var(--metal-hi),
+        inset 0 -4px 12px rgba(0, 0, 0, 0.82);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .metal-tile::before, .metal-tile::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #64748b 65%, #090d16);
+      box-shadow: 0 1px 3px #000, inset 0 1px 1px rgba(255,255,255,0.7);
+      z-index: 3;
+    }
+    .metal-tile::before { right: 12px; }
+    .metal-tile::after { left: 12px; }
+    .metal-tile:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      box-shadow:
+        0 30px 58px -10px rgba(0, 0, 0, 0.98),
+        0 9px 0 0 #06080c,
+        0 0 36px -2px var(--primary-glow),
+        inset 0 2px 1px 0 rgba(255, 255, 255, 0.42);
+    }
+    .tile-specular {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.2), transparent 65%);
+      z-index: 1;
+    }
+    .metal-tile:hover .tile-specular { opacity: 1; }
+
     .u-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #353d4f 0%, #202531 52%, #141820 100%);
-      border: 1px solid #525e78;
-      border-top-color: #7d8cb0;
-      border-bottom-color: #13161f;
+      background: linear-gradient(180deg, #434e66 0%, #252b3a 52%, #151923 100%);
+      border: 1px solid #677796;
+      border-top-color: rgba(255, 255, 255, 0.36);
+      border-bottom-color: #0d1017;
       box-shadow:
-        0 5px 0 0 #080a0f,
-        0 8px 16px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+        0 5px 0 0 #07090d,
+        0 9px 18px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.7);
       transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, filter 0.15s ease;
       cursor: pointer;
     }
     .u-btn:hover {
-      filter: brightness(1.14);
+      filter: brightness(1.15);
       border-color: var(--primary);
       box-shadow:
-        0 5px 0 0 #080a0f,
-        0 0 18px var(--primary-glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+        0 5px 0 0 #07090d,
+        0 0 20px var(--primary-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
     .u-btn:active {
       transform: translateY(4px);
-      box-shadow:
-        0 1px 0 0 #080a0f,
-        0 2px 6px rgba(0, 0, 0, 0.85),
-        inset 0 3px 6px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 1px 0 0 #07090d, 0 2px 6px rgba(0, 0, 0, 0.9);
     }
     .u-btn-active {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
@@ -125,191 +184,141 @@
       color: #ffffff !important;
       transform: translateY(2px);
       box-shadow:
-        0 3px 0 0 #07080c,
-        0 0 24px var(--primary-glow),
-        inset 0 2px 4px rgba(255, 255, 255, 0.45) !important;
+        0 3px 0 0 #06070b,
+        0 0 26px var(--primary-glow),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5) !important;
     }
+    .u-btn-primary {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      box-shadow:
+        0 6px 0 0 #06080c,
+        0 0 28px var(--primary-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.5),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .u-btn-primary:hover {
+      filter: brightness(1.13);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 0 0 #06080c, 0 0 36px var(--primary-glow), inset 0 2px 1px rgba(255, 255, 255, 0.6);
+    }
+    .u-btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 0 #06080c; }
+
     .q-badge-btn {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #4b5563 0%, #1f2937 65%, #0f172a 100%);
-      border: 1px solid #94a3b8;
-      color: #f8fafc;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 12px;
+      background: radial-gradient(circle at 30% 30%, #5b6982 0%, #1f2937 65%, #090d16 100%);
+      border: 1px solid #cbd5e1;
+      color: #ffffff;
+      font-family: 'Orbitron', monospace;
+      font-weight: 800;
+      font-size: 13px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 0 #06080c, 0 4px 10px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 3px 0 #06080c, 0 4px 10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.4);
       transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
       cursor: pointer;
     }
     .q-badge-btn:hover {
       background: radial-gradient(circle at 30% 30%, var(--primary) 0%, var(--primary-dark) 100%);
       border-color: #ffffff;
-      box-shadow: 0 3px 0 #06080c, 0 0 14px var(--primary-glow);
+      box-shadow: 0 3px 0 #06080c, 0 0 16px var(--primary-glow);
       transform: translateY(-1px) scale(1.06);
     }
-    .q-badge-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #06080c; }
-    .u-btn-primary {
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      color: #ffffff;
-      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
-      box-shadow:
-        0 6px 0 0 #07080c,
-        0 0 26px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
-      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
-      cursor: pointer;
-    }
-    .u-btn-primary:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-      box-shadow:
-        0 7px 0 0 #07080c,
-        0 0 34px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.55);
-    }
-    .u-btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 0 #07080c; }
-    .unreal-card {
-      position: relative;
-      overflow: hidden;
-      transform-style: preserve-3d;
-      background:
-        repeating-linear-gradient(125deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 6px),
-        linear-gradient(165deg, rgba(38, 44, 58, 0.94) 0%, rgba(20, 24, 32, 0.96) 55%, rgba(12, 14, 19, 0.98) 100%);
-      border: 1px solid #475269;
-      border-top-color: #7080a3;
-      border-radius: 18px;
-      box-shadow:
-        0 20px 40px -10px rgba(0, 0, 0, 0.9),
-        0 7px 0 0 #07090d,
-        inset 0 1px 0 0 var(--rim-light),
-        inset 0 -3px 10px rgba(0, 0, 0, 0.7);
-      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .unreal-card::before, .unreal-card::after {
-      content: '';
-      position: absolute;
-      top: 10px;
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #f8fafc, #64748b 65%, #0f172a);
-      box-shadow: 0 1px 3px #000;
-      z-index: 3;
-    }
-    .unreal-card::before { right: 10px; }
-    .unreal-card::after { left: 10px; }
-    .unreal-card:hover {
-      border-color: var(--primary);
-      box-shadow:
-        0 28px 52px -10px rgba(0, 0, 0, 0.95),
-        0 7px 0 0 #07090d,
-        0 0 32px -2px var(--primary-glow),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-    }
-    .card-specular {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
-      z-index: 1;
-    }
-    .unreal-card:hover .card-specular { opacity: 1; }
+
     .hud-input {
-      background: linear-gradient(180deg, #0b0d12 0%, #131720 100%);
-      border: 1px solid #3c4659;
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #090b10 0%, #141924 100%);
+      border: 1px solid #495670;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .hud-input:focus {
       border-color: var(--primary);
-      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 0 14px var(--primary-glow);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 16px var(--primary-glow);
       outline: none;
     }
     .core-emblem {
-      background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 55%, #111827 100%);
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      box-shadow: 0 5px 0 #06080c, 0 0 24px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 55%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 5px 0 #06080c, 0 0 26px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.7);
     }
     .hud-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 9999px;
       background: var(--primary);
-      box-shadow: 0 0 12px var(--primary);
-      animation: pulseLed 1.4s infinite;
+      box-shadow: 0 0 14px var(--primary);
+      animation: pulseLed 1.3s infinite;
     }
     @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   </style>
 </head>
 <body>
   <canvas id="webgl-bg"></canvas>
-  <div class="quake-vignette"></div>
+  <div class="cyber-vignette"></div>
 
   <!-- Telemetry Strip -->
-  <div class="telemetry-strip text-[11px] font-mono text-gray-300 px-4 py-1.5">
+  <div class="telemetry-strip text-xs sm:text-sm font-mono text-gray-200 px-3 sm:px-5 py-2">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-4">
         <span class="inline-flex items-center gap-2">
           <span class="hud-dot"></span>
-          <span id="hudSystemMode" class="font-bold tracking-wider text-white">T-800 HUD // ONLINE</span>
+          <span id="hudSystemMode" class="font-cyber font-bold tracking-wider text-white text-xs sm:text-sm">CYBER-METAL HUD // ONLINE</span>
         </span>
-        <span class="text-gray-600">|</span>
-        <span>SAVED: <strong id="hudFavCounter">0</strong></span>
-        <span class="text-gray-600 hidden sm:inline">|</span>
-        <span id="hudScanState" class="text-gray-400 hidden sm:inline">READY</span>
+        <span class="text-gray-500">|</span>
+        <span class="font-bold">SAVED: <strong id="hudFavCounter" class="text-amber-300 text-sm">0</strong></span>
+        <span class="text-gray-500 hidden md:inline">|</span>
+        <span id="hudScanState" class="text-gray-300 hidden md:inline">READY</span>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="hudClock" class="text-gray-300">00:00:00</span>
-        <button onclick="toggleSound()" id="soundToggleBtn" class="px-2.5 py-0.5 rounded bg-black/70 border border-gray-600 text-[11px] hover:border-white">🔊 SFX ON</button>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span id="hudClock" class="text-gray-200 font-bold">00:00:00</span>
+        <button onclick="toggleSound()" id="soundToggleBtn" class="px-3 py-1 rounded-lg bg-black/75 border border-gray-500 text-xs font-bold hover:border-white">🔊 SFX ON</button>
       </div>
     </div>
   </div>
 
   <!-- Header -->
   <header class="hud-header">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl core-emblem flex items-center justify-center font-black text-white text-lg">⚡</div>
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl core-emblem flex items-center justify-center font-black text-white text-xl sm:text-2xl">⚡</div>
         <div>
-          <span class="text-xl font-black tracking-wide text-white">Claude<span class="text-slate-300">Hub</span></span>
-          <span id="syncStatusBadge" class="mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-black/60 border border-gray-600 text-gray-300">💾 שמירה מקומית</span>
+          <span class="font-cyber text-2xl sm:text-3xl font-black tracking-wider text-white">CLAUDE<span class="text-slate-300">HUB</span></span>
+          <span id="syncStatusBadge" class="mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/70 border border-gray-500 text-gray-200 font-bold">💾 שמירה מקומית</span>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="playHudClick();toggleHudTheme()" id="hudThemeBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-white">🤖 T-800 RED</button>
-        <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">🔑 הגדר GitHub Token</button>
-        <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-3 py-1.5 rounded-xl text-xs text-emerald-300">🔄 סנכרן עכשיו</button>
-        <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs text-amber-400 font-bold">★ שמורים (<span id="favCount">0</span>)</button>
-        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">⬇ ייצוא</button>
-        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">⬆ ייבוא</button>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
+        <button onclick="playHudClick();toggleHudTheme()" id="hudThemeBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-cyber font-bold text-white">🤖 T-800 RED</button>
+        <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">🔑 טוקן GitHub</button>
+        <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300">🔄 סנכרן</button>
+        <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-300">★ שמורים (<span id="favCount">0</span>)</button>
+        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬇ ייצוא</button>
+        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬆ ייבוא</button>
         <input id="importFileInput" type="file" accept=".json,application/json" onchange="importFavorites(event)" class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Main -->
-  <main class="max-w-7xl mx-auto px-4 py-6 relative z-10">
-    <section class="armor-panel p-5 sm:p-6 mb-7">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
-        <span class="text-xs text-gray-400">לחיצה חוזרת על נושא מבטלת בחירה • לחץ על <span class="inline-block px-1.5 rounded-full bg-gray-800 border border-gray-500 font-mono text-white">?</span> להסבר.</span>
+  <!-- Main Metal Control Plate -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-6 sm:py-8 relative z-10">
+    <section class="metal-plate p-4 sm:p-7 mb-7 sm:mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-white drop-shadow">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
+        <span class="text-xs sm:text-sm text-gray-300 font-medium">לחיצה חוזרת על נושא מבטלת בחירה • לחץ על <span class="inline-block px-2 py-0.5 rounded-full bg-gray-800 border border-gray-400 font-cyber font-bold text-white">?</span> להסבר</span>
       </div>
 
       <!-- Topics Bar -->
-      <div id="topicsBar" class="flex flex-wrap gap-3 mb-5"></div>
+      <div id="topicsBar" class="flex flex-wrap gap-2.5 sm:gap-3 mb-6"></div>
 
       <!-- Search Controls -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-        <input id="kwInput" type="text" onkeydown="if(event.key==='Enter') searchRepos(1)" placeholder="חיפוש חופשי (תבנית אוטומטית)" class="hud-input lg:col-span-2 px-4 py-3 rounded-xl text-sm text-white" />
-        <select id="langSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+        <input id="kwInput" type="text" onkeydown="if(event.key==='Enter') searchRepos(1)" placeholder="חיפוש חופשי (תבנית אוטומטית)" class="hud-input lg:col-span-2 px-4 py-3.5 rounded-xl text-base text-white font-medium" />
+        <select id="langSelect" class="hud-input px-3.5 py-3.5 rounded-xl text-base text-white font-medium">
           <option value="">כל השפות</option>
           <option value="TypeScript">TypeScript</option>
           <option value="Python">Python</option>
@@ -318,84 +327,104 @@
           <option value="Go">Go</option>
           <option value="Rust">Rust</option>
         </select>
-        <select id="starsSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
+        <select id="starsSelect" class="hud-input px-3.5 py-3.5 rounded-xl text-base text-white font-medium">
           <option value="0">כל הכוכבים</option>
           <option value="10" selected>10+ כוכבים</option>
           <option value="50">50+ כוכבים</option>
           <option value="250">250+ כוכבים</option>
           <option value="1000">1,000+ כוכבים</option>
         </select>
-        <select id="sortSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
+        <select id="sortSelect" class="hud-input px-3.5 py-3.5 rounded-xl text-base text-white font-medium">
           <option value="stars">הכי הרבה כוכבים ★</option>
           <option value="updated">עודכן לאחרונה 🔥</option>
         </select>
       </div>
 
       <!-- Action Row -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-700/80">
-        <div class="flex items-center gap-2">
-          <label class="flex items-center gap-2 text-xs text-gray-200 cursor-pointer">
-            <input id="claudeOnly" type="checkbox" checked class="w-4 h-4 accent-red-500" />
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-gray-600/70">
+        <div class="flex items-center gap-2.5">
+          <label class="flex items-center gap-2.5 text-sm sm:text-base font-bold text-gray-100 cursor-pointer">
+            <input id="claudeOnly" type="checkbox" checked class="w-5 h-5 accent-red-500" />
             <span>התמקד בתאימות ל-Claude / MCP</span>
           </label>
           <button type="button" onclick="playHudClick();openHelpDrawer('claude_mcp')" title="מה זה אומר?" class="q-badge-btn">?</button>
         </div>
-        <button onclick="playHudClick();searchRepos(1)" class="u-btn-primary px-7 py-3 rounded-xl font-black text-sm tracking-wide">🚀 סרוק פרויקטים</button>
+        <button onclick="playHudClick();searchRepos(1)" class="u-btn-primary w-full sm:w-auto px-8 py-3.5 rounded-xl font-black text-base sm:text-lg tracking-wide">🚀 סרוק פרויקטים</button>
       </div>
     </section>
 
-    <div id="statusBar" class="text-sm font-semibold text-gray-200 mb-4 px-1">טוען מאגרים מומלצים...</div>
-    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    <div id="moreBox" class="hidden mt-8 text-center">
-      <button onclick="playHudClick();searchRepos(page + 1)" class="u-btn px-7 py-3 rounded-xl font-bold text-sm text-white">➕ טען עוד פרויקטים</button>
+    <div id="statusBar" class="text-base sm:text-lg font-bold text-gray-100 mb-5 px-1">טוען מאגרים מומלצים...</div>
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
+    <div id="moreBox" class="hidden mt-9 text-center">
+      <button onclick="playHudClick();searchRepos(page + 1)" class="u-btn w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-base text-white">➕ טען עוד פרויקטים</button>
     </div>
   </main>
 
   <!-- README Modal -->
-  <div id="readmeModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="armor-panel max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-gray-700 flex justify-between items-center">
-        <h3 id="mTitle" class="font-bold text-lg text-white"></h3>
-        <button onclick="playHudClick();document.getElementById('readmeModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
+  <div id="readmeModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="metal-plate max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-600 flex justify-between items-center">
+        <h3 id="mTitle" class="font-cyber font-bold text-base sm:text-xl text-white"></h3>
+        <button onclick="playHudClick();document.getElementById('readmeModal').classList.add('hidden')" class="u-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-white">✕</button>
       </div>
-      <pre id="mBody" dir="ltr" class="p-4 text-xs font-mono text-gray-200 whitespace-pre-wrap overflow-y-auto flex-1 bg-black/80"></pre>
+      <pre id="mBody" dir="ltr" class="p-4 text-xs sm:text-sm font-mono text-gray-100 whitespace-pre-wrap overflow-y-auto flex-1 bg-black/85"></pre>
+    </div>
+  </div>
+
+  <!-- Cloud Project Modal -->
+  <div id="cloudProjectModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="metal-plate max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden p-5 sm:p-6">
+      <div class="flex justify-between items-center gap-2 mb-3">
+        <h3 id="cpTitle" class="font-cyber font-bold text-lg sm:text-2xl text-white">☁️ CLAUDE PROJECT SPEC</h3>
+        <button onclick="playHudClick();document.getElementById('cloudProjectModal').classList.add('hidden')" class="u-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-white">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-gray-300 mb-3">הורד את קובץ ההוראות (<code class="text-emerald-300">.md</code>) והעלה אותו ישירות ל-<strong>Claude Project</strong> או העתק את התוכן ל-Project Instructions.</p>
+      <textarea id="cpContent" dir="ltr" rows="13" class="hud-input w-full p-3.5 rounded-xl text-xs sm:text-sm font-mono text-gray-100 mb-4 flex-1"></textarea>
+      <div class="flex flex-wrap justify-end gap-2.5">
+        <button onclick="playHudClick();copyCloudProjectText()" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white">📋 העתק ללוח</button>
+        <button onclick="playHudClick();downloadCloudProjectMd()" class="u-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">⬇ הורד קובץ MD ל-Project</button>
+      </div>
     </div>
   </div>
 
   <!-- Token & Cloud Sync Modal -->
-  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="armor-panel max-w-md w-full p-6">
+  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="metal-plate max-w-lg w-full p-5 sm:p-6">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold text-lg text-white">☁️ הגדרת סנכרון GitHub Gist</h3>
+        <h3 class="font-cyber font-bold text-lg sm:text-xl text-white">☁️ GITHUB GIST TOKEN</h3>
         <button onclick="playHudClick();document.getElementById('tokenModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
       </div>
-      <p class="text-xs text-gray-300 mb-4 leading-relaxed">
-        הזן Personal Access Token (Classic) עם הרשאת <code class="text-amber-300 font-mono">gist</code> בלבד. המועדפים יישמרו אוטומטית ב-Gist פרטי בשם <code class="text-emerald-300 font-mono">claudehub-favorites.json</code> וייסונכרנו בין המחשב לטלפון.
+      <p class="text-xs sm:text-sm text-gray-200 mb-3 leading-relaxed">
+        הזן Personal Access Token (Classic) עם הרשאת <code class="text-amber-300 font-mono">gist</code> בלבד.
       </p>
-      <input id="ghTokenInput" type="password" dir="ltr" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="hud-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white font-mono mb-4" />
-      <div class="flex justify-end gap-2">
-        <button onclick="playHudClick();clearGhToken()" class="u-btn px-4 py-2 rounded-xl text-xs text-red-400">מחק טוקן</button>
-        <button onclick="playHudClick();saveGhToken()" class="u-btn-primary px-5 py-2 rounded-xl text-xs font-bold">שמור וסנכרן</button>
+      <div class="bg-black/65 border border-gray-600 rounded-xl p-3 text-xs text-gray-300 mb-4 leading-relaxed">
+        <strong>איפה מוציאים טוקן חדש אם נעלם?</strong><br/>
+        GitHub &rarr; תמונת הפרופיל &rarr; <strong>Settings</strong> &rarr; בתחתית התפריט השמאלי <strong>Developer settings</strong> &rarr; <strong>Personal access tokens</strong> &rarr; <strong>Tokens (classic)</strong> &rarr; <strong>Generate new token (classic)</strong> &rarr; סמן <code>gist</code>.
+      </div>
+      <input id="ghTokenInput" type="password" dir="ltr" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="hud-input w-full px-3.5 py-3 rounded-xl text-sm text-white font-mono mb-4" />
+      <div class="flex justify-end gap-2.5">
+        <button onclick="playHudClick();clearGhToken()" class="u-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-red-300">מחק טוקן</button>
+        <button onclick="playHudClick();saveGhToken()" class="u-btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">שמור וסנכרן</button>
       </div>
     </div>
   </div>
 
   <!-- Help Drawer Modal -->
-  <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="armor-panel max-w-lg w-full p-6">
+  <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="metal-plate max-w-lg w-full p-5 sm:p-6">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="helpTitle" class="font-bold text-lg text-white"></h3>
+        <h3 id="helpTitle" class="font-bold text-lg sm:text-xl text-white"></h3>
         <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
       </div>
-      <p id="helpText" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line mb-4"></p>
+      <p id="helpText" class="text-sm sm:text-base text-gray-100 leading-relaxed whitespace-pre-line mb-5"></p>
       <div class="text-left">
-        <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn-primary px-5 py-2 rounded-xl text-xs font-bold">הבנתי</button>
+        <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn-primary px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black">הבנתי</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl armor-panel text-sm font-bold text-white border border-emerald-400"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3.5 rounded-xl metal-plate text-sm font-bold text-white border border-emerald-400 max-w-[92vw] text-center"></div>
 
   <script>
     let isT1000 = false;
@@ -403,7 +432,7 @@
       isT1000 = !isT1000;
       document.body.classList.toggle('theme-t1000', isT1000);
       document.getElementById('hudThemeBtn').textContent = isT1000 ? '💧 T-1000 CYAN' : '🤖 T-800 RED';
-      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 LIQUID // ONLINE' : 'T-800 HUD // ONLINE';
+      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 LIQUID // ONLINE' : 'CYBER-METAL HUD // ONLINE';
       if (window.updateThreeColor) window.updateThreeColor(isT1000 ? 0x00d2ff : 0xff3b30);
     }
 
@@ -418,7 +447,7 @@
       soundEnabled = !soundEnabled;
       document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
     }
-    function playHudClick(freq = 640) {
+    function playHudClick(freq = 660) {
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -448,7 +477,7 @@
         camera.position.set(0, 6, 18);
         camera.lookAt(0, 0, 0);
 
-        let gridMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, wireframe: true, transparent: true, opacity: 0.14 });
+        let gridMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, wireframe: true, transparent: true, opacity: 0.16 });
         const geo = new THREE.PlaneGeometry(70, 70, 32, 32);
         const mesh = new THREE.Mesh(geo, gridMat);
         mesh.rotation.x = -Math.PI / 2.3;
@@ -484,7 +513,7 @@
     const HELP_DOCS = {
       claude_mcp: {
         title: 'מה המשמעות של "התמקד בתאימות ל-Claude / MCP"?',
-        text: 'כאשר תיבה זו מסומנת, החיפוש מוסיף אוטומטית מילות מפתח הקשורות ל-Claude, Anthropic או פרוטוקול MCP כדי להציג פרויקטים שכבר מוכנים לעבודה עם Claude Code או Claude Desktop.'
+        text: 'כאשר תיבה זו מסומנת, החיפוש מוסיף אוטומטית מילות מפתח הקשורות ל-Claude, Anthropic או פרוטוקול MCP כדי להציג פרויקטים שכבר מוכנים לעבודה עם Claude Code, Claude Desktop או Claude Projects.'
       }
     };
 
@@ -494,8 +523,8 @@
       bar.innerHTML = TOPICS.map(t => {
         const isActive = activeTopicId === t.id;
         return `
-          <div class="inline-flex items-center gap-1">
-            <button type="button" onclick="playHudClick();toggleTopic('${t.id}')" class="u-btn ${isActive ? 'u-btn-active' : ''} px-3.5 py-2 rounded-xl text-xs font-bold text-gray-100">
+          <div class="inline-flex items-center gap-1.5">
+            <button type="button" onclick="playHudClick();toggleTopic('${t.id}')" class="u-btn ${isActive ? 'u-btn-active' : ''} px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-gray-100">
               ${t.label}
             </button>
             <button type="button" onclick="playHudClick();openTopicHelp('${t.id}')" class="q-badge-btn" title="הסבר על ${t.label}">?</button>
@@ -539,13 +568,14 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
     }
 
     let favorites = JSON.parse(localStorage.getItem('claudehub_favs') || '[]');
     let favMode = false;
     let currentRepos = [];
     let page = 1;
+    let currentProjectFilename = 'claude-project-spec.md';
 
     function updateFavCounters() {
       document.getElementById('favCount').textContent = favorites.length;
@@ -561,11 +591,11 @@
       const syncBtn = document.getElementById('syncNowBtn');
       if (token) {
         badge.textContent = '☁️ מסונכרן לענן (Gist)';
-        badge.className = 'mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500 text-emerald-300';
+        badge.className = 'mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-emerald-950/85 border border-emerald-400 text-emerald-200 font-bold';
         syncBtn.classList.remove('hidden');
       } else {
-        badge.textContent = '💾 שמירה מקומית בדפדפן';
-        badge.className = 'mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-black/60 border border-gray-600 text-gray-300';
+        badge.textContent = '💾 שמירה מקומית';
+        badge.className = 'mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/70 border border-gray-500 text-gray-200 font-bold';
         syncBtn.classList.add('hidden');
       }
     }
@@ -778,32 +808,33 @@
     function renderCards(repos) {
       const grid = document.getElementById('grid');
       if (!repos.length) {
-        grid.innerHTML = '<div class="col-span-full text-center text-gray-400 py-10">לא נמצאו מאגרים להצגה.</div>';
+        grid.innerHTML = '<div class="col-span-full text-center text-gray-300 text-lg py-12">לא נמצאו מאגרים להצגה.</div>';
         return;
       }
       grid.innerHTML = repos.map(r => {
         const isFav = favorites.some(f => f.full_name === r.full_name);
-        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2 py-0.5 rounded bg-black/60 border border-gray-700 text-[10px] font-mono text-gray-300">${escapeHtml(t)}</span>`).join('');
+        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/70 border border-gray-600 text-xs font-mono font-bold text-gray-200">${escapeHtml(t)}</span>`).join('');
         return `
-          <article class="unreal-card p-5 flex flex-col justify-between" onmousemove="const rect=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-rect.left)+'px');this.style.setProperty('--my',(event.clientY-rect.top)+'px')">
-            <div class="card-specular"></div>
+          <article class="metal-tile p-5 sm:p-6 flex flex-col justify-between" onmousemove="const rect=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-rect.left)+'px');this.style.setProperty('--my',(event.clientY-rect.top)+'px')">
+            <div class="tile-specular"></div>
             <div class="relative z-10">
-              <div class="flex items-start justify-between gap-2 mb-2">
-                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-mono font-bold text-sm text-white hover:underline break-all" dir="ltr">${escapeHtml(r.full_name)}</a>
-                <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-lg leading-none ${isFav ? 'text-amber-400' : 'text-gray-500 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-cyber font-bold text-base sm:text-lg text-white hover:underline break-all leading-snug" dir="ltr">${escapeHtml(r.full_name)}</a>
+                <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-2xl leading-none ${isFav ? 'text-amber-400' : 'text-gray-400 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
               </div>
-              <p class="text-xs text-gray-300 leading-relaxed mb-3 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
-              <div class="flex flex-wrap gap-1.5 mb-4">${topics}</div>
+              <p class="text-sm sm:text-base text-gray-200 leading-relaxed mb-4 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
+              <div class="flex flex-wrap gap-1.5 mb-5">${topics}</div>
             </div>
-            <div class="relative z-10 pt-3 border-t border-gray-700/70">
-              <div class="flex items-center justify-between text-[11px] font-mono text-gray-400 mb-3">
+            <div class="relative z-10 pt-4 border-t border-gray-600/80">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-mono font-bold text-gray-300 mb-3.5">
                 <span>★ ${r.stargazers_count.toLocaleString()}</span>
                 <span>${escapeHtml(r.language || 'N/A')}</span>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="playHudClick();viewReadme('${r.full_name}')" class="u-btn py-2 px-3 rounded-xl text-xs font-bold text-gray-100">📄 README</button>
-                <button onclick="playHudClick(920);sendToClaude('${r.full_name}')" class="u-btn-primary py-2 px-3 rounded-xl text-xs font-black">🤖 שלח ל-Claude</button>
+              <div class="grid grid-cols-2 gap-2 mb-2.5">
+                <button onclick="playHudClick();viewReadme('${r.full_name}')" class="u-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-100">📄 README</button>
+                <button onclick="playHudClick(880);openCloudProjectBuilder('${r.full_name}')" class="u-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-cyan-200">☁️ Cloud Project</button>
               </div>
+              <button onclick="playHudClick(940);sendToClaude('${r.full_name}')" class="u-btn-primary w-full py-3 px-4 rounded-xl text-sm sm:text-base font-black">🤖 שלח ל-Claude</button>
             </div>
           </article>
         `;
@@ -824,6 +855,68 @@
       } catch (e) {
         document.getElementById('mBody').textContent = e.message;
       }
+    }
+
+    async function openCloudProjectBuilder(fullName) {
+      const repo = currentRepos.find(r => r.full_name === fullName) || favorites.find(r => r.full_name === fullName);
+      if (!repo) return;
+
+      showToast('☁️ מרכיב קובץ הנחיות ל-Claude Project...');
+      let readmeSnippet = '';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+          headers: { 'Accept': 'application/vnd.github.raw' }
+        });
+        if (res.ok) readmeSnippet = (await res.text()).slice(0, 2200);
+      } catch (e) {}
+
+      const safeSlug = fullName.replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase();
+      currentProjectFilename = `${safeSlug}-claude-project.md`;
+
+      const specMd = `# Claude Project Knowledge & System Instructions
+## Repository
+- **Name:** ${repo.full_name}
+- **URL:** ${repo.html_url}
+- **Primary Language:** ${repo.language || 'N/A'}
+- **Stars:** ${repo.stargazers_count}
+- **Summary:** ${repo.description || 'No description provided.'}
+
+## Project Role in Claude Project
+Use this repository as a reference implementation and architectural baseline.
+When answering questions or generating code/configurations:
+1. Respect the repository's language, patterns, and runtime requirements.
+2. Highlight security considerations, environment variables, and required permissions before running commands.
+3. Provide concrete, step-by-step setup and verification steps.
+
+## README Excerpt
+\`\`\`markdown
+${readmeSnippet || 'README not fetched.'}
+\`\`\`
+`;
+
+      document.getElementById('cpTitle').textContent = `☁️ ${repo.full_name}`;
+      document.getElementById('cpContent').value = specMd;
+      document.getElementById('cloudProjectModal').classList.remove('hidden');
+    }
+
+    async function copyCloudProjectText() {
+      const txt = document.getElementById('cpContent').value;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('📋 תוכן ה-Claude Project הועתק ללוח!');
+      } catch (e) {
+        showToast('לא ניתן להעתיק אוטומטית — העתק ידנית מהתיבה');
+      }
+    }
+
+    function downloadCloudProjectMd() {
+      const txt = document.getElementById('cpContent').value;
+      const blob = new Blob([txt], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentProjectFilename;
+      a.click();
+      showToast(`⬇ הורד ${currentProjectFilename}`);
     }
 
     async function sendToClaude(fullName) {
