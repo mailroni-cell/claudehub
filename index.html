@@ -1,228 +1,315 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClaudeHub — חיפוש וסינון פרויקטים ל-Claude</title>
+  <title>ClaudeHub // UNREAL TACTICAL HUD</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Heebo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-          colors: { claude: { bg: '#131316', surface: '#1C1C21', border: '#2E2E38', accent: '#D97757', accentHover: '#E58869' } }
+          fontFamily: { sans: ['Heebo', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
         }
       }
     }
   </script>
-  
   <style>
     :root {
-      --hud-primary: #ef4444;
-      --hud-primary-dark: #7f1d1d;
-      --hud-glow: rgba(239, 68, 68, 0.42);
-      --metal-highlight: rgba(255, 255, 255, 0.14);
-      --scan-beam: rgba(239, 68, 68, 0.14);
+      --primary: #ff3b30;
+      --primary-dark: #7a0c06;
+      --primary-glow: rgba(255, 59, 48, 0.55);
+      --rim-light: rgba(255, 255, 255, 0.22);
     }
     body.theme-t1000 {
-      --hud-primary: #38bdf8;
-      --hud-primary-dark: #0c4a6e;
-      --hud-glow: rgba(56, 189, 248, 0.45);
-      --metal-highlight: rgba(224, 242, 254, 0.22);
-      --scan-beam: rgba(56, 189, 248, 0.16);
+      --primary: #00d2ff;
+      --primary-dark: #004e66;
+      --primary-glow: rgba(0, 210, 255, 0.55);
+      --rim-light: rgba(200, 245, 255, 0.28);
     }
-
+    * { box-sizing: border-box; }
     body {
-      background-color: #090a0d;
-      background-image:
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px),
-        radial-gradient(circle at 20% 10%, rgba(148, 163, 184, 0.12), transparent 40%),
-        radial-gradient(circle at 80% 18%, var(--scan-beam), transparent 44%),
-        linear-gradient(180deg, #0c0e12 0%, #07080a 100%);
+      background: #06070a;
+      color: #f1f5f9;
+      min-height: 100vh;
       overflow-x: hidden;
+      user-select: none;
     }
-
-    /* רשת סריקה טקטית + קרן סריקה נעה */
-    .ambient-grid {
+    input, textarea, pre { user-select: text; }
+    #webgl-bg {
       position: fixed;
       inset: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
       z-index: 0;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0px, rgba(0, 0, 0, 0.28) 2px, transparent 2px, transparent 4px);
-      background-size: 48px 48px, 48px 48px, 100% 4px;
-    }
-    .hud-scanner-line {
-      position: fixed;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent 5%, var(--hud-primary) 50%, transparent 95%);
-      box-shadow: 0 0 18px 3px var(--hud-glow);
-      opacity: 0.45;
       pointer-events: none;
+    }
+    .quake-vignette {
+      position: fixed;
+      inset: 0;
       z-index: 1;
-      animation: hudScanSweep 9s linear infinite;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.82) 100%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
     }
-    @keyframes hudScanSweep {
-      0% { top: -2%; opacity: 0; }
-      8% { opacity: 0.5; }
-      92% { opacity: 0.5; }
-      100% { top: 102%; opacity: 0; }
+    .telemetry-strip {
+      position: relative;
+      z-index: 30;
+      background: linear-gradient(180deg, #161922 0%, #0b0d12 100%);
+      border-bottom: 1px solid #333b4d;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-
-    /* פאנל פלדה מוברשת */
-    .glass-panel {
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(20, 24, 33, 0.92) 0%, rgba(11, 13, 18, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      border-bottom: 2px solid #2b3242;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .armor-panel {
       position: relative;
       background:
-        repeating-linear-gradient(115deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 7px),
-        linear-gradient(145deg, #232730 0%, #15181e 52%, #0e1014 100%);
-      border: 1px solid #3f4756;
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 2px, transparent 2px, transparent 8px),
+        linear-gradient(160deg, rgba(34, 39, 51, 0.92) 0%, rgba(17, 20, 27, 0.95) 55%, rgba(10, 12, 16, 0.97) 100%);
+      border: 1px solid #475269;
+      border-top-color: #6b7a99;
+      border-bottom-color: #1a1f29;
+      border-radius: 20px;
       box-shadow:
-        0 24px 48px -14px rgba(0, 0, 0, 0.85),
-        0 2px 0 0 #050608,
-        inset 0 1px 0 0 var(--metal-highlight),
-        inset 0 -1px 0 0 rgba(0, 0, 0, 0.75);
+        0 26px 55px -12px rgba(0, 0, 0, 0.92),
+        0 8px 0 0 #07090d,
+        inset 0 2px 1px 0 var(--rim-light),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.85);
     }
-
-    /* כרטיסייה מתכתית תלת-ממדית עם מסמרות */
-    .card-3d {
+    .u-btn {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #353d4f 0%, #202531 52%, #141820 100%);
+      border: 1px solid #525e78;
+      border-top-color: #7d8cb0;
+      border-bottom-color: #13161f;
+      box-shadow:
+        0 5px 0 0 #080a0f,
+        0 8px 16px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .u-btn:hover {
+      filter: brightness(1.14);
+      border-color: var(--primary);
+      box-shadow:
+        0 5px 0 0 #080a0f,
+        0 0 18px var(--primary-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .u-btn:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 1px 0 0 #080a0f,
+        0 2px 6px rgba(0, 0, 0, 0.85),
+        inset 0 3px 6px rgba(0, 0, 0, 0.75);
+    }
+    .u-btn-active {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      transform: translateY(2px);
+      box-shadow:
+        0 3px 0 0 #07080c,
+        0 0 24px var(--primary-glow),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45) !important;
+    }
+    .q-badge-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #4b5563 0%, #1f2937 65%, #0f172a 100%);
+      border: 1px solid #94a3b8;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #06080c, 0 4px 10px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .q-badge-btn:hover {
+      background: radial-gradient(circle at 30% 30%, var(--primary) 0%, var(--primary-dark) 100%);
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #06080c, 0 0 14px var(--primary-glow);
+      transform: translateY(-1px) scale(1.06);
+    }
+    .q-badge-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #06080c; }
+    .u-btn-primary {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85);
+      box-shadow:
+        0 6px 0 0 #07080c,
+        0 0 26px var(--primary-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .u-btn-primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow:
+        0 7px 0 0 #07080c,
+        0 0 34px var(--primary-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    }
+    .u-btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 0 #07080c; }
+    .unreal-card {
+      position: relative;
+      overflow: hidden;
       transform-style: preserve-3d;
-      perspective: 950px;
       background:
-        repeating-linear-gradient(125deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 6px),
-        linear-gradient(165deg, #272c36 0%, #171a21 55%, #101217 100%);
-      border: 1px solid #3c4452;
+        repeating-linear-gradient(125deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 6px),
+        linear-gradient(165deg, rgba(38, 44, 58, 0.94) 0%, rgba(20, 24, 32, 0.96) 55%, rgba(12, 14, 19, 0.98) 100%);
+      border: 1px solid #475269;
+      border-top-color: #7080a3;
+      border-radius: 18px;
       box-shadow:
-        0 16px 32px -12px rgba(0, 0, 0, 0.8),
-        0 5px 0 0 #090b0e,
-        inset 0 1px 0 0 var(--metal-highlight),
-        inset 0 0 22px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-      animation: cardEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        0 20px 40px -10px rgba(0, 0, 0, 0.9),
+        0 7px 0 0 #07090d,
+        inset 0 1px 0 0 var(--rim-light),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.7);
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .card-3d::before,
-    .card-3d::after {
+    .unreal-card::before, .unreal-card::after {
       content: '';
       position: absolute;
-      top: 9px;
-      width: 6px;
-      height: 6px;
+      top: 10px;
+      width: 7px;
+      height: 7px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #cbd5e1, #475569 70%, #0f172a);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      background: radial-gradient(circle at 30% 30%, #f8fafc, #64748b 65%, #0f172a);
+      box-shadow: 0 1px 3px #000;
+      z-index: 3;
+    }
+    .unreal-card::before { right: 10px; }
+    .unreal-card::after { left: 10px; }
+    .unreal-card:hover {
+      border-color: var(--primary);
+      box-shadow:
+        0 28px 52px -10px rgba(0, 0, 0, 0.95),
+        0 7px 0 0 #07090d,
+        0 0 32px -2px var(--primary-glow),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+    }
+    .card-specular {
+      position: absolute;
+      inset: 0;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
+      z-index: 1;
     }
-    .card-3d::before { right: 9px; }
-    .card-3d::after { left: 9px; }
-
-    .card-3d:hover {
-      border-color: var(--hud-primary);
-      box-shadow:
-        0 26px 46px -12px rgba(0, 0, 0, 0.9),
-        0 0 26px -3px var(--hud-glow),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.24);
+    .unreal-card:hover .card-specular { opacity: 1; }
+    .hud-input {
+      background: linear-gradient(180deg, #0b0d12 0%, #131720 100%);
+      border: 1px solid #3c4659;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .hud-input:focus {
+      border-color: var(--primary);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85), 0 0 14px var(--primary-glow);
+      outline: none;
     }
-
-    /* כפתור ראשי בגימור כרום-אנרגיה */
-    .btn-3d {
-      background: linear-gradient(180deg, var(--hud-primary) 0%, var(--hud-primary-dark) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow:
-        0 4px 0 0 #090a0d,
-        0 0 18px -2px var(--hud-glow),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.38);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    .core-emblem {
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 55%, #111827 100%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 5px 0 #06080c, 0 0 24px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.6);
     }
-    .btn-3d:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+      animation: pulseLed 1.4s infinite;
     }
-    .btn-3d:active {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 0 #090a0d,
-        0 0 10px -2px var(--hud-glow),
-        inset 0 2px 5px rgba(0, 0, 0, 0.55);
-    }
-
-    /* כפתורי משנה בגימור פלדה מוברשת */
-    .btn-surface-3d {
-      background: linear-gradient(180deg, #2b313d 0%, #191d24 100%);
-      border: 1px solid #424b5c;
-      box-shadow:
-        0 3px 0 0 #08090c,
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
-    }
-    .btn-surface-3d:hover {
-      transform: translateY(-1px);
-      border-color: var(--hud-primary);
-    }
-    .btn-surface-3d:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 0 #08090c;
-    }
-
-    /* סמל ליבת מתכת מוארת */
-    .logo-3d {
-      background: radial-gradient(circle at 30% 30%, #f8fafc 0%, var(--hud-primary) 55%, #1e293b 100%);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      box-shadow:
-        0 4px 0 0 #090b0f,
-        0 0 22px 0 var(--hud-glow),
-        inset 0 2px 3px rgba(255, 255, 255, 0.45);
-      animation: corePulse 3.6s ease-in-out infinite;
-    }
-    @keyframes corePulse {
-      0%, 100% { transform: translateY(0px); filter: brightness(1); }
-      50% { transform: translateY(-2px); filter: brightness(1.15); }
-    }
-
-    .hud-tag {
-      font-family: 'JetBrains Mono', monospace;
-      letter-spacing: 0.06em;
-      color: var(--hud-primary);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ambient-grid, .hud-scanner-line, .logo-3d, .card-3d { animation: none !important; transition: none !important; }
-    }
+    @keyframes pulseLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
   </style>
 </head>
-<body class="bg-claude-bg text-gray-100 min-h-screen font-sans relative">
-  <div class="ambient-grid"></div>
-  <div class="hud-scanner-line"></div>
-  <header class="border-b border-claude-border bg-claude-bg/85 backdrop-blur-md sticky top-0 z-30 relative">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+<body>
+  <canvas id="webgl-bg"></canvas>
+  <div class="quake-vignette"></div>
+
+  <!-- Telemetry Strip -->
+  <div class="telemetry-strip text-[11px] font-mono text-gray-300 px-4 py-1.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-claude-accent logo-3d flex items-center justify-center font-bold text-white">⚡</div>
-        <span class="text-xl font-extrabold tracking-wide">Claude<span class="text-slate-300">Hub</span></span> <span class="hud-tag text-[10px] hidden sm:inline">CYBERDYNE // HUD</span>
+        <span class="inline-flex items-center gap-2">
+          <span class="hud-dot"></span>
+          <span id="hudSystemMode" class="font-bold tracking-wider text-white">T-800 HUD // ONLINE</span>
+        </span>
+        <span class="text-gray-600">|</span>
+        <span>SAVED: <strong id="hudFavCounter">0</strong></span>
+        <span class="text-gray-600 hidden sm:inline">|</span>
+        <span id="hudScanState" class="text-gray-400 hidden sm:inline">READY</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="setToken()" id="tokenBtn" class="px-3 py-1.5 rounded-xl btn-surface-3d text-xs text-gray-200">🔑 הגדר GitHub Token</button>
-        <button onclick="toggleFavView()" id="favBtn" class="px-3 py-1.5 rounded-xl bg-claude-surface border border-claude-border text-xs text-amber-400">★ שמורים (<span id="favCount">0</span>)</button>
+      <div class="flex items-center gap-3">
+        <span id="hudClock" class="text-gray-300">00:00:00</span>
+        <button onclick="toggleSound()" id="soundToggleBtn" class="px-2.5 py-0.5 rounded bg-black/70 border border-gray-600 text-[11px] hover:border-white">🔊 SFX ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="hud-header">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl core-emblem flex items-center justify-center font-black text-white text-lg">⚡</div>
+        <div>
+          <span class="text-xl font-black tracking-wide text-white">Claude<span class="text-slate-300">Hub</span></span>
+          <span id="syncStatusBadge" class="mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-black/60 border border-gray-600 text-gray-300">💾 שמירה מקומית</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="playHudClick();toggleHudTheme()" id="hudThemeBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-white">🤖 T-800 RED</button>
+        <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">🔑 הגדר GitHub Token</button>
+        <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-3 py-1.5 rounded-xl text-xs text-emerald-300">🔄 סנכרן עכשיו</button>
+        <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-3 py-1.5 rounded-xl text-xs text-amber-400 font-bold">★ שמורים (<span id="favCount">0</span>)</button>
+        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">⬇ ייצוא</button>
+        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3 py-1.5 rounded-xl text-xs text-gray-200">⬆ ייבוא</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" onchange="importFavorites(event)" class="hidden" />
       </div>
     </div>
   </header>
 
+  <!-- Main -->
   <main class="max-w-7xl mx-auto px-4 py-6 relative z-10">
-    <section class="glass-panel border border-claude-border rounded-3xl p-5 mb-6">
-      <h1 class="text-xl font-bold mb-4">🎯 סינון ובחירת נושא לפני חיפוש ב-GitHub</h1>
-      <div id="topicsBar" class="flex flex-wrap gap-2 mb-4"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
-        <input id="kwInput" type="text" onkeydown="if(event.key==='Enter') searchRepos(1)" placeholder="מילת חיפוש (עברית או אנגלית)..." class="lg:col-span-2 px-3.5 py-2.5 rounded-xl bg-claude-bg border border-claude-border text-sm focus:border-claude-accent focus:outline-none" />
-        <select id="langSelect" class="px-3 py-2.5 rounded-xl bg-claude-bg border border-claude-border text-sm">
+    <section class="armor-panel p-5 sm:p-6 mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
+        <span class="text-xs text-gray-400">לחיצה חוזרת על נושא מבטלת בחירה • לחץ על <span class="inline-block px-1.5 rounded-full bg-gray-800 border border-gray-500 font-mono text-white">?</span> להסבר.</span>
+      </div>
+
+      <!-- Topics Bar -->
+      <div id="topicsBar" class="flex flex-wrap gap-3 mb-5"></div>
+
+      <!-- Search Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+        <input id="kwInput" type="text" onkeydown="if(event.key==='Enter') searchRepos(1)" placeholder="חיפוש חופשי (תבנית אוטומטית)" class="hud-input lg:col-span-2 px-4 py-3 rounded-xl text-sm text-white" />
+        <select id="langSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
           <option value="">כל השפות</option>
           <option value="TypeScript">TypeScript</option>
           <option value="Python">Python</option>
@@ -231,349 +318,565 @@
           <option value="Go">Go</option>
           <option value="Rust">Rust</option>
         </select>
-        <select id="starsSelect" class="px-3 py-2.5 rounded-xl bg-claude-bg border border-claude-border text-sm">
+        <select id="starsSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
           <option value="0">כל הכוכבים</option>
           <option value="10" selected>10+ כוכבים</option>
           <option value="50">50+ כוכבים</option>
           <option value="250">250+ כוכבים</option>
           <option value="1000">1,000+ כוכבים</option>
         </select>
-        <select id="sortSelect" class="px-3 py-2.5 rounded-xl bg-claude-bg border border-claude-border text-sm">
-          <option value="stars">הכי הרבה כוכבים ⭐</option>
-          <option value="updated">עודכן לאחרונה 🕒</option>
+        <select id="sortSelect" class="hud-input px-3.5 py-3 rounded-xl text-sm text-white">
+          <option value="stars">הכי הרבה כוכבים ★</option>
+          <option value="updated">עודכן לאחרונה 🔥</option>
         </select>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-claude-border">
-        <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-          <input id="claudeOnly" type="checkbox" checked class="accent-[#D97757] w-4 h-4" />
-          <span>מקד בתאימות ל-Claude / MCP</span><button type="button" onclick="event.preventDefault();openHelpDrawer('claude_mcp')" title="מה זה אומר?" class="mr-1 w-4 h-4 rounded-full bg-claude-bg border border-claude-border text-[10px] text-gray-300 hover:border-claude-accent hover:text-claude-accent inline-flex items-center justify-center">?</button>
-        </label>
-        <button onclick="searchRepos(1)" class="px-6 py-2.5 rounded-xl bg-claude-accent hover:bg-claude-accentHover text-white font-bold text-sm btn-3d">🚀 חפש פרויקטים</button>
+
+      <!-- Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-700/80">
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-xs text-gray-200 cursor-pointer">
+            <input id="claudeOnly" type="checkbox" checked class="w-4 h-4 accent-red-500" />
+            <span>התמקד בתאימות ל-Claude / MCP</span>
+          </label>
+          <button type="button" onclick="playHudClick();openHelpDrawer('claude_mcp')" title="מה זה אומר?" class="q-badge-btn">?</button>
+        </div>
+        <button onclick="playHudClick();searchRepos(1)" class="u-btn-primary px-7 py-3 rounded-xl font-black text-sm tracking-wide">🚀 סרוק פרויקטים</button>
       </div>
     </section>
 
-    <div id="statusBar" class="text-sm text-gray-300 mb-4 px-1">טוען פרויקטים...</div>
-    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div id="statusBar" class="text-sm font-semibold text-gray-200 mb-4 px-1">טוען מאגרים מומלצים...</div>
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     <div id="moreBox" class="hidden mt-8 text-center">
-      <button onclick="searchRepos(page + 1)" class="px-6 py-2.5 rounded-xl bg-claude-surface border border-claude-accent text-claude-accent font-bold text-sm hover:bg-claude-accent hover:text-white transition">⬇️ טען עוד פרויקטים</button>
+      <button onclick="playHudClick();searchRepos(page + 1)" class="u-btn px-7 py-3 rounded-xl font-bold text-sm text-white">➕ טען עוד פרויקטים</button>
     </div>
   </main>
 
-  <div id="readmeModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-claude-surface border border-claude-border rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col">
-      <div class="p-4 border-b border-claude-border flex justify-between items-center">
-        <h3 id="mTitle" class="font-bold text-lg"></h3>
-        <button onclick="document.getElementById('readmeModal').classList.add('hidden')" class="text-gray-400 hover:text-white text-xl">✕</button>
+  <!-- README Modal -->
+  <div id="readmeModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-panel max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-gray-700 flex justify-between items-center">
+        <h3 id="mTitle" class="font-bold text-lg text-white"></h3>
+        <button onclick="playHudClick();document.getElementById('readmeModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
       </div>
-      <pre id="mBody" dir="ltr" class="p-4 text-xs font-mono text-gray-300 whitespace-pre-wrap overflow-y-auto flex-1 bg-claude-bg"></pre>
+      <pre id="mBody" dir="ltr" class="p-4 text-xs font-mono text-gray-200 whitespace-pre-wrap overflow-y-auto flex-1 bg-black/80"></pre>
     </div>
   </div>
 
-  <!-- Side Glossary Drawer -->
-  <div id="helpBackdrop" onclick="closeHelpDrawer()" class="fixed inset-0 z-40 hidden bg-black/50 transition-opacity"></div>
-  <aside id="helpDrawer" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] z-50 transform -translate-x-full transition-transform duration-200 bg-claude-surface border-r border-claude-border shadow-2xl flex flex-col">
-    <div class="p-4 border-b border-claude-border flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="w-6 h-6 rounded-full bg-claude-accent/20 text-claude-accent flex items-center justify-center text-xs font-bold">?</span>
-        <h3 id="helpDrawerTitle" class="font-bold text-base text-white">הסבר מושג</h3>
+  <!-- Token & Cloud Sync Modal -->
+  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-panel max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold text-lg text-white">☁️ הגדרת סנכרון GitHub Gist</h3>
+        <button onclick="playHudClick();document.getElementById('tokenModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
       </div>
-      <button onclick="closeHelpDrawer()" class="text-gray-400 hover:text-white text-lg px-2">✕</button>
-    </div>
-    <div class="p-5 overflow-y-auto flex-1 space-y-4 text-sm leading-relaxed">
-      <div>
-        <div class="text-xs font-bold text-claude-accent mb-1">מה זה אומר בפשטות?</div>
-        <p id="helpDrawerSummary" class="text-gray-200"></p>
-      </div>
-      <div class="bg-claude-bg border border-claude-border rounded-xl p-3.5">
-        <div class="text-xs font-bold text-emerald-400 mb-1">דוגמה לשימוש יומיומי</div>
-        <p id="helpDrawerExample" class="text-xs text-gray-300"></p>
-      </div>
-      <div class="bg-claude-bg border border-claude-border rounded-xl p-3.5">
-        <div class="text-xs font-bold text-amber-400 mb-1">מתי כדאי לבחור בזה?</div>
-        <p id="helpDrawerWhen" class="text-xs text-gray-300"></p>
+      <p class="text-xs text-gray-300 mb-4 leading-relaxed">
+        הזן Personal Access Token (Classic) עם הרשאת <code class="text-amber-300 font-mono">gist</code> בלבד. המועדפים יישמרו אוטומטית ב-Gist פרטי בשם <code class="text-emerald-300 font-mono">claudehub-favorites.json</code> וייסונכרנו בין המחשב לטלפון.
+      </p>
+      <input id="ghTokenInput" type="password" dir="ltr" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="hud-input w-full px-3.5 py-2.5 rounded-xl text-sm text-white font-mono mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="playHudClick();clearGhToken()" class="u-btn px-4 py-2 rounded-xl text-xs text-red-400">מחק טוקן</button>
+        <button onclick="playHudClick();saveGhToken()" class="u-btn-primary px-5 py-2 rounded-xl text-xs font-bold">שמור וסנכרן</button>
       </div>
     </div>
-  </aside>
+  </div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 hidden bg-gray-900 border border-claude-accent text-white px-5 py-2.5 rounded-xl text-sm shadow-2xl"></div>
+  <!-- Help Drawer Modal -->
+  <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="armor-panel max-w-lg w-full p-6">
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="helpTitle" class="font-bold text-lg text-white"></h3>
+        <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
+      </div>
+      <p id="helpText" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line mb-4"></p>
+      <div class="text-left">
+        <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn-primary px-5 py-2 rounded-xl text-xs font-bold">הבנתי</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl armor-panel text-sm font-bold text-white border border-emerald-400"></div>
 
   <script>
-    const TOPICS = [
-      { id: 'all', label: '🌐 הכל', q: 'claude' },
-      { id: 'mcp', label: '🔌 שרתי MCP', q: '("mcp-server" OR "model-context-protocol")' },
-      { id: 'web', label: '💻 אתרים ו-UI', q: '(web OR nextjs OR react OR dashboard)' },
-      { id: 'mobile', label: '📱 מובייל', q: '(android OR mobile OR flutter OR "react native")' },
-      { id: 'agents', label: '🤖 סוכני AI', q: '(agent OR multi-agent OR automation)' },
-      { id: 'bots', label: '💬 בוטים (WhatsApp/Telegram)', q: '(whatsapp OR telegram OR bot)' },
-      { id: 'skills', label: '🧠 Skills ו-Prompts', q: '("claude skills" OR "claude.md" OR prompts)' },
-      { id: 'devops', label: '🛡️ מערכת ואבטחה', q: '(docker OR linux OR security OR cli)' }
-    ];
-    const HEB_MAP = { 'אתר':'website','אפליקציה':'app','מובייל':'mobile','אנדרואיד':'android','בוט':'bot','וואטסאפ':'whatsapp','טלגרם':'telegram','דשבורד':'dashboard','אוטומציה':'automation','סוכן':'agent','אבטחה':'security' };
-    let activeTopic = 'all', page = 1, repos = [], favView = false;
-    let favs = JSON.parse(localStorage.getItem('ch_favs') || '[]');
-    let token = localStorage.getItem('ch_token') || '';
-
-    function init() {
-      renderTopics();
-      updateFavUI();
-      if (token) document.getElementById('tokenBtn').textContent = '🔑 Token מחובר ✓';
-      searchRepos(1);
+    let isT1000 = false;
+    function toggleHudTheme() {
+      isT1000 = !isT1000;
+      document.body.classList.toggle('theme-t1000', isT1000);
+      document.getElementById('hudThemeBtn').textContent = isT1000 ? '💧 T-1000 CYAN' : '🤖 T-800 RED';
+      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 LIQUID // ONLINE' : 'T-800 HUD // ONLINE';
+      if (window.updateThreeColor) window.updateThreeColor(isT1000 ? 0x00d2ff : 0xff3b30);
     }
 
-    const GLOSSARY = {
-      all: {
-        title: '🌐 הכל (חיפוש כללי)',
-        summary: 'מציג את כל סוגי הפרויקטים והכלים שקשורים ל-Claude ב-GitHub, בלי להגביל לתחום אחד.',
-        example: 'מתאים כשאתה רוצה לראות מה הכי פופולרי עכשיו או לחפש לפי מילה חופשית.',
-        when: 'כשעדיין לא החלטת איזה סוג כלי אתה מחפש.'
-      },
-      mcp: {
-        title: '🔌 שרתי MCP (Model Context Protocol)',
-        summary: 'תוספים שמחברים את Claude לתוכנות, קבצים, מסדי נתונים או שירותים חיצוניים כדי שיוכל לקרוא מידע ולבצע פעולות אמיתיות.',
-        example: 'שרת MCP שמאפשר ל-Claude לקרוא קבצים מהמחשב, לבדוק מיילים, או לשלוף נתונים מ-GitHub.',
-        when: 'כשאתה רוצה ש-Claude יתחבר לכלי חיצוני ויעבוד מולו ישירות.'
-      },
-      web: {
-        title: '💻 אתרים ו-UI',
-        summary: 'תבניות, ממשקי משתמש, לוחות בקרה (Dashboards) ואפליקציות אינטרנט מוכנות.',
-        example: 'ממשק ניהול לדפדפן או דף נחיתה שאפשר להריץ ולהתאים אישית.',
-        when: 'כשאתה רוצה לבנות כלי שעובד בדפדפן עם כפתורים ומסכים.'
-      },
-      mobile: {
-        title: '📱 מובייל (אפליקציות לטלפון)',
-        summary: 'פרויקטים, תבניות וכלים לבניית אפליקציות לאנדרואיד ולאייפון.',
-        example: 'אפליקציית אנדרואיד מוכנה ב-Kotlin או כלי עזר לפיתוח מובייל.',
-        when: 'כשאתה מחפש רעיון, בסיס קוד או כלי עזר לאפליקציה בטלפון.'
-      },
-      agents: {
-        title: '🤖 סוכני AI (AI Agents)',
-        summary: 'תוכנות חכמות שמקבלות ממך מטרה כללית ומבצעות בעצמן סדרה של צעדים ברצף עד להשלמת המשימה, במקום לענות רק על שאלה אחת.',
-        example: 'סוכן שבודק קוד, מאתר שגיאות, מתקן אותן ומריץ בדיקה אוטומטית.',
-        when: 'כשאתה רוצה אוטומציה שחושבת ומבצעת כמה שלבים לבד.'
-      },
-      bots: {
-        title: '💬 בוטים (WhatsApp / Telegram)',
-        summary: 'תוכנות שמתחברות לאפליקציות הודעות ומגיבות אוטומטית להודעות, מעבירות מידע או מפעילות פקודות.',
-        example: 'בוט שמעביר הודעות מטלגרם לוואטסאפ או עונה אוטומטית לשאלות.',
-        when: 'כשאתה רוצה אוטומציה שפועלת דרך הודעות בטלפון.'
-      },
-      skills: {
-        title: '🧠 Skills ו-Prompts',
-        summary: 'קבצי הנחיות מוכנים מראש שמלמדים את Claude איך לבצע משימה מקצועית מסוימת בצורה מדויקת ועקבית.',
-        example: 'קובץ הנחיות שמגדיר ל-Claude איך לכתוב סקריפטים נקיים או לבדוק אבטחת מידע.',
-        when: 'כשאתה רוצה לשפר את איכות התשובות והעבודה של Claude בלי לכתוב הנחיות ארוכות בכל פעם.'
-      },
-      devops: {
-        title: '🛡️ מערכת ואבטחה (IT / Sysadmin)',
-        summary: 'כלים לניהול שרתים, רשתות, אוטומציות מערכת, סקריפטים ובדיקות אבטחה.',
-        example: 'סקריפטים לניהול תחנות עבודה, ניטור שרתים או בדיקת הרשאות.',
-        when: 'כשאתה מחפש כלי עבודה טכניים לניהול מערכות, רשת ואבטחת מידע.'
-      },
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('hudClock').textContent = now.toTimeString().split(' ')[0];
+    }, 1000);
+
+    let soundEnabled = true;
+    let audioCtx = null;
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+    }
+    function playHudClick(freq = 640) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + 0.055);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.065);
+      } catch (e) {}
+    }
+
+    (function initThree() {
+      try {
+        const canvas = document.getElementById('webgl-bg');
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 6, 18);
+        camera.lookAt(0, 0, 0);
+
+        let gridMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, wireframe: true, transparent: true, opacity: 0.14 });
+        const geo = new THREE.PlaneGeometry(70, 70, 32, 32);
+        const mesh = new THREE.Mesh(geo, gridMat);
+        mesh.rotation.x = -Math.PI / 2.3;
+        scene.add(mesh);
+
+        window.updateThreeColor = (hex) => { gridMat.color.setHex(hex); };
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let t = 0;
+        function animate() {
+          requestAnimationFrame(animate);
+          t += 0.008;
+          mesh.position.z = (t * 4) % 2.18;
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (e) {}
+    })();
+
+    const TOPICS = [
+      { id: 'mcp', label: '🔌 שרתי MCP', query: 'mcp server claude', help: 'Model Context Protocol (MCP) הוא תקן פתוח המאפשר ל-Claude להתחבר ישירות לכלים, מסדי נתונים, מערכת הקבצים ו-APIs חיצוניים בצורה מאובטחת.' },
+      { id: 'agents', label: '🤖 סוכני AI', query: 'ai agent claude autonomous', help: 'סוכנים אוטונומיים (AI Agents) מסוגלים לתכנן משימות רב-שלביות, להריץ קוד, לבדוק תוצאות ולתקן שגיאות בעצמם.' },
+      { id: 'coding', label: '💻 עוזרי קוד ו-CLI', query: 'claude code cli developer tool', help: 'כלים הפועלים מתוך הטרמינל או סביבת הפיתוח (IDE) ומסייעים בכתיבת קוד, ניהול Git וביצוע Refactoring.' },
+      { id: 'automation', label: '⚙️ אוטומציה ו-Workflows', query: 'workflow automation n8n claude', help: 'חיבור Claude לתהליכי עבודה אוטומטיים, בוטים (Telegram/WhatsApp), סקריפטים ותזמון משימות.' },
+      { id: 'android', label: '📱 פיתוח Android', query: 'android kotlin jetpack compose', help: 'תבניות, ספריות וכלי עזר לפיתוח אפליקציות אנדרואיד מודרניות בשפת Kotlin ו-Jetpack Compose.' }
+    ];
+
+    const HELP_DOCS = {
       claude_mcp: {
-        title: '🎯 מיקוד בתאימות ל-Claude / MCP',
-        summary: 'מסנן את תוצאות החיפוש כך שיוצגו רק פרויקטים שנבנו במיוחד לעבודה עם Claude או פרוטוקול MCP.',
-        example: 'מונע הצגת ספריות כלליות שלא קשורות ל-Claude.',
-        when: 'מומלץ להשאיר מסומן כברירת מחדל, ולבטל רק אם מחפשים כלי כללי שלא קשור ל-Claude.'
+        title: 'מה המשמעות של "התמקד בתאימות ל-Claude / MCP"?',
+        text: 'כאשר תיבה זו מסומנת, החיפוש מוסיף אוטומטית מילות מפתח הקשורות ל-Claude, Anthropic או פרוטוקול MCP כדי להציג פרויקטים שכבר מוכנים לעבודה עם Claude Code או Claude Desktop.'
       }
     };
 
-    function openHelpDrawer(key) {
-      const item = GLOSSARY[key];
-      if (!item) return;
-      document.getElementById('helpDrawerTitle').textContent = item.title;
-      document.getElementById('helpDrawerSummary').textContent = item.summary;
-      document.getElementById('helpDrawerExample').textContent = item.example;
-      document.getElementById('helpDrawerWhen').textContent = item.when;
-      document.getElementById('helpBackdrop').classList.remove('hidden');
-      document.getElementById('helpDrawer').classList.remove('-translate-x-full');
-    }
-
-    function closeHelpDrawer() {
-      document.getElementById('helpBackdrop').classList.add('hidden');
-      document.getElementById('helpDrawer').classList.add('-translate-x-full');
-    }
-
+    let activeTopicId = null;
     function renderTopics() {
-      document.getElementById('topicsBar').innerHTML = TOPICS.map(t =>
-        `<div class="inline-flex items-center rounded-xl border transition ${activeTopic===t.id ? 'bg-claude-accent text-white border-claude-accent' : 'bg-claude-bg border-claude-border text-gray-300 hover:border-gray-500'}">
-          <button onclick="activeTopic='${t.id}';renderTopics();searchRepos(1)" class="px-3 py-2 text-xs font-semibold">${t.label}</button>
-          <button onclick="openHelpDrawer('${t.id}')" title="מה זה ${t.label}?" class="pl-2.5 pr-1.5 py-2 text-[11px] opacity-80 hover:opacity-100 font-bold">?</button>
-        </div>`
-      ).join('');
-    }
-
-    function buildQuery() {
-      const parts = [];
-      const t = TOPICS.find(x => x.id === activeTopic);
-      if (t && t.id !== 'all') parts.push(t.q);
-      if (document.getElementById('claudeOnly').checked) parts.push('(claude OR mcp OR anthropic)');
-      let kw = document.getElementById('kwInput').value.trim();
-      for (const [h, e] of Object.entries(HEB_MAP)) kw = kw.replaceAll(h, e);
-      if (kw) parts.push(kw);
-      if (!parts.length) parts.push('claude');
-      const lang = document.getElementById('langSelect').value;
-      if (lang) parts.push(`language:${lang}`);
-      const stars = document.getElementById('starsSelect').value;
-      if (Number(stars) > 0) parts.push(`stars:>=${stars}`);
-      return parts.join(' ');
-    }
-
-    async function searchRepos(p = 1) {
-      favView = false;
-      page = p;
-      const q = buildQuery();
-      const sort = document.getElementById('sortSelect').value;
-      const status = document.getElementById('statusBar');
-      status.textContent = 'מחפש ב-GitHub...';
-      if (p === 1) repos = [];
-      const headers = { 'Accept': 'application/vnd.github.v3+json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      try {
-        const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=${sort}&order=desc&per_page=18&page=${p}`, { headers });
-        if (!res.ok) throw new Error('מגבלת קצב של GitHub API — המתן מעט או הגדר Token');
-        const data = await res.json();
-        repos = p === 1 ? data.items : [...repos, ...data.items];
-        status.innerHTML = `נמצאו <strong>${(data.total_count||0).toLocaleString()}</strong> פרויקטים (מציג ${repos.length})`;
-        renderCards(repos);
-        document.getElementById('moreBox').classList.toggle('hidden', repos.length >= data.total_count);
-      } catch (e) {
-        status.textContent = '⚠️ ' + e.message;
-      }
-    }
-
-    function renderCards(list) {
-      document.getElementById('grid').innerHTML = list.map(r => {
-        const isFav = favs.includes(String(r.id));
+      const bar = document.getElementById('topicsBar');
+      bar.innerHTML = TOPICS.map(t => {
+        const isActive = activeTopicId === t.id;
         return `
-          <div class="card-3d border border-claude-border rounded-2xl p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-center text-xs text-gray-400 mb-2">
-                <span dir="ltr" class="font-mono truncate">${r.full_name}</span>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-amber-400 font-semibold">★ ${r.stargazers_count}</span>
-                  <button onclick="toggleFav('${r.id}')" class="text-base ${isFav?'text-amber-400':'text-gray-500'}">${isFav?'★':'☆'}</button>
-                </div>
-              </div>
-              <h3 class="font-bold text-lg text-white mb-2"><a href="${r.html_url}" target="_blank" class="hover:text-claude-accent">${r.name}</a></h3>
-              <p dir="ltr" class="text-xs text-gray-300 text-left line-clamp-3 mb-3">${r.description || 'No description provided.'}</p>
-              <div class="flex flex-wrap gap-1.5 mb-4">
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-claude-bg text-gray-300">${r.language || 'Docs'}</span>
-              </div>
-            </div>
-            <div class="space-y-2 pt-3 border-t border-claude-border">
-              <button onclick="runInClaude('${r.html_url}','${r.name.replace(/'/g,'')}')" class="w-full py-2.5 rounded-xl bg-claude-accent hover:bg-claude-accentHover text-white font-bold text-xs btn-3d">🚀 שלח ל-Claude לביצוע</button>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="viewReadme('${r.full_name}','${r.name.replace(/'/g,'')}')" class="py-1.5 rounded-xl bg-claude-bg border border-claude-border text-xs btn-surface-3d">📄 קרא README</button>
-                <button onclick="copyCli('${r.html_url}')" class="py-1.5 rounded-xl bg-claude-bg border border-claude-border text-xs font-mono hover:border-gray-500">⌘ Claude Code</button>
-              </div>
-            </div>
-          </div>`;
+          <div class="inline-flex items-center gap-1">
+            <button type="button" onclick="playHudClick();toggleTopic('${t.id}')" class="u-btn ${isActive ? 'u-btn-active' : ''} px-3.5 py-2 rounded-xl text-xs font-bold text-gray-100">
+              ${t.label}
+            </button>
+            <button type="button" onclick="playHudClick();openTopicHelp('${t.id}')" class="q-badge-btn" title="הסבר על ${t.label}">?</button>
+          </div>
+        `;
       }).join('');
-      bind3DTilt();
     }
 
-                function runInClaude(url, name) {
-      if (!url) return;
-      const prompt = [
-        `היי Claude, מצאתי את הריפוזיטורי "${name}" ב-GitHub:`,
-        url,
-        '',
-        'נתח את הריפו ואת ה-README והצג לי תשובה מסודרת וברורה בעברית לפי המבנה הבא:',
-        '1. **מה הריפו עושה:** הסבר פשוט מה התפקיד המרכזי שלו ואיך הוא בנוי.',
-        '2. **תצוגה מקדימה:** תאר איך הכלי פועל או נראה בפועל (מסכים/UI, פקודות/CLI, חיבור ל-Claude/MCP, או פלט צפוי) ומה צפוי לקרות בהרצה ראשונה.',
-        '3. **תלויות, הגדרות ואבטחה:** אילו ספריות, כלים, מפתחות או הרשאות נדרשים, והאם יש נקודות אבטחה או זהירות שחשוב לשים אליהן לב.',
-        '4. **המלצות להמשך ביצוע:** תן לי 2–3 המלצות פרקטיות מה כדאי לעשות עכשיו (למשל בדיקה/הרצה בטוחה, התאמה או הטמעה) ושאל במה לבחור לפני ביצוע.',
-        '5. **שלבים או סקריפט להטמעה:** ספק הוראות ברורות או סקריפט מוכן להטמעה והרצה בהתאם לסביבה.'
-      ].join('\n');
-      navigator.clipboard.writeText(prompt);
-      toast('הפרומפט המורחב הועתק! פותח את Claude — הדבק (Ctrl+V) ושלח');
-      setTimeout(() => window.open('https://claude.ai/new', '_blank'), 600);
-    }
-
-    function copyCli(url) {
-      navigator.clipboard.writeText(`claude "תשכפל את הריפו ${url}, תסביר בעברית מה הוא עושה ותתקין ותריץ אותו"`);
-      toast('פקודת Claude Code הועתקה ללוח!');
-    }
-
-    async function viewReadme(fullName, name) {
-      document.getElementById('mTitle').textContent = name;
-      document.getElementById('mBody').textContent = 'טוען README...';
-      document.getElementById('readmeModal').classList.remove('hidden');
-      const headers = { 'Accept': 'application/vnd.github.v3.raw' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, { headers });
-      document.getElementById('mBody').textContent = res.ok ? await res.text() : 'לא נמצא קובץ README.';
-    }
-
-    function toggleFav(id) {
-      id = String(id);
-      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-      localStorage.setItem('ch_favs', JSON.stringify(favs));
-      updateFavUI();
-      renderCards(favView ? repos.filter(r => favs.includes(String(r.id))) : repos);
-    }
-
-    function updateFavUI() { document.getElementById('favCount').textContent = favs.length; }
-    function toggleFavView() {
-      favView = !favView;
-      renderCards(favView ? repos.filter(r => favs.includes(String(r.id))) : repos);
-    }
-
-    function setToken() {
-      const t = prompt('הדבק GitHub Personal Access Token (אופציונלי, להגדלת מכסת חיפושים):', token);
-      if (t !== null) {
-        token = t.trim();
-        localStorage.setItem('ch_token', token);
-        document.getElementById('tokenBtn').textContent = token ? '🔑 Token מחובר ✓' : '🔑 הגדר GitHub Token';
-        toast(token ? 'הטוקן נשמר!' : 'הטוקן נוקה');
+    function toggleTopic(id) {
+      const kwInput = document.getElementById('kwInput');
+      if (activeTopicId === id) {
+        activeTopicId = null;
+        kwInput.value = '';
+      } else {
+        activeTopicId = id;
+        const topic = TOPICS.find(x => x.id === id);
+        if (topic) kwInput.value = topic.query;
       }
+      renderTopics();
+      searchRepos(1);
     }
 
-    function toggleHudTheme() {
-      const isLiquid = document.body.classList.toggle('theme-t1000');
-      localStorage.setItem('ch_hud_theme', isLiquid ? 't1000' : 't800');
-      const btn = document.getElementById('hudThemeBtn');
-      if (btn) btn.textContent = isLiquid ? '💧 T-1000 CHROME' : '🤖 T-800 STEEL';
-    }
-    if (localStorage.getItem('ch_hud_theme') === 't1000') {
-      document.body.classList.add('theme-t1000');
-      setTimeout(() => {
-        const btn = document.getElementById('hudThemeBtn');
-        if (btn) btn.textContent = '💧 T-1000 CHROME';
-      }, 0);
+    function openTopicHelp(id) {
+      const topic = TOPICS.find(x => x.id === id);
+      if (!topic) return;
+      document.getElementById('helpTitle').textContent = topic.label;
+      document.getElementById('helpText').textContent = topic.help;
+      document.getElementById('helpModal').classList.remove('hidden');
     }
 
-    function bind3DTilt() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.querySelectorAll('.card-3d').forEach(card => {
-        if (card.dataset.tiltBound) return;
-        card.dataset.tiltBound = '1';
-        card.addEventListener('mousemove', e => {
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
-        });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = '';
-        });
-      });
+    function openHelpDrawer(key) {
+      const doc = HELP_DOCS[key];
+      if (!doc) return;
+      document.getElementById('helpTitle').textContent = doc.title;
+      document.getElementById('helpText').textContent = doc.text;
+      document.getElementById('helpModal').classList.remove('hidden');
     }
 
-    function toast(msg) {
+    function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
-    init();
+    let favorites = JSON.parse(localStorage.getItem('claudehub_favs') || '[]');
+    let favMode = false;
+    let currentRepos = [];
+    let page = 1;
+
+    function updateFavCounters() {
+      document.getElementById('favCount').textContent = favorites.length;
+      document.getElementById('hudFavCounter').textContent = favorites.length;
+    }
+
+    function getGhToken() { return localStorage.getItem('claudehub_gh_token') || ''; }
+    function getGistId() { return localStorage.getItem('claudehub_gist_id') || ''; }
+
+    function updateSyncUI() {
+      const token = getGhToken();
+      const badge = document.getElementById('syncStatusBadge');
+      const syncBtn = document.getElementById('syncNowBtn');
+      if (token) {
+        badge.textContent = '☁️ מסונכרן לענן (Gist)';
+        badge.className = 'mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500 text-emerald-300';
+        syncBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = '💾 שמירה מקומית בדפדפן';
+        badge.className = 'mr-2 text-[11px] px-2.5 py-0.5 rounded-full bg-black/60 border border-gray-600 text-gray-300';
+        syncBtn.classList.add('hidden');
+      }
+    }
+
+    function openTokenModal() {
+      document.getElementById('ghTokenInput').value = getGhToken();
+      document.getElementById('tokenModal').classList.remove('hidden');
+    }
+
+    async function saveGhToken() {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (!val) return showToast('יש להזין טוקן תקין');
+      localStorage.setItem('claudehub_gh_token', val);
+      document.getElementById('tokenModal').classList.add('hidden');
+      updateSyncUI();
+      await syncWithGist(true);
+    }
+
+    function clearGhToken() {
+      localStorage.removeItem('claudehub_gh_token');
+      localStorage.removeItem('claudehub_gist_id');
+      document.getElementById('ghTokenInput').value = '';
+      document.getElementById('tokenModal').classList.add('hidden');
+      updateSyncUI();
+      showToast('הטוקן נמחק מהדפדפן');
+    }
+
+    async function syncWithGist(pushLocalIfNew = false) {
+      const token = getGhToken();
+      if (!token) return;
+      const headers = {
+        'Authorization': `token ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let gistId = getGistId();
+        if (!gistId) {
+          const res = await fetch('https://api.github.com/gists', { headers });
+          if (!res.ok) throw new Error('שגיאת אימות מול GitHub');
+          const list = await res.json();
+          const found = list.find(g => g.files && g.files['claudehub-favorites.json']);
+          if (found) {
+            gistId = found.id;
+            localStorage.setItem('claudehub_gist_id', gistId);
+          }
+        }
+
+        if (gistId) {
+          const gRes = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
+          if (gRes.ok) {
+            const gData = await gRes.json();
+            const raw = gData.files['claudehub-favorites.json']?.content;
+            if (raw) {
+              const cloudFavs = JSON.parse(raw);
+              const mergedMap = new Map();
+              [...cloudFavs, ...favorites].forEach(item => mergedMap.set(item.full_name, item));
+              favorites = Array.from(mergedMap.values());
+              localStorage.setItem('claudehub_favs', JSON.stringify(favorites));
+              updateFavCounters();
+            }
+          }
+          await fetch(`https://api.github.com/gists/${gistId}`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({
+              files: { 'claudehub-favorites.json': { content: JSON.stringify(favorites, null, 2) } }
+            })
+          });
+          showToast('☁️ המועדפים סונכרנו בהצלחה!');
+        } else if (pushLocalIfNew) {
+          const cRes = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              description: 'ClaudeHub Synced Favorites',
+              public: false,
+              files: { 'claudehub-favorites.json': { content: JSON.stringify(favorites, null, 2) } }
+            })
+          });
+          if (cRes.ok) {
+            const created = await cRes.json();
+            localStorage.setItem('claudehub_gist_id', created.id);
+            showToast('☁️ נוצר Gist פרטי והמועדפים גובו!');
+          }
+        }
+        if (favMode) renderCards(favorites);
+      } catch (err) {
+        showToast('⚠️ שגיאת סנכרון: ' + err.message);
+      }
+    }
+
+    function manualCloudSync() { syncWithGist(true); }
+
+    async function toggleFavorite(fullName) {
+      const idx = favorites.findIndex(f => f.full_name === fullName);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast('הוסר מהמועדפים');
+      } else {
+        const repo = currentRepos.find(r => r.full_name === fullName);
+        if (repo) favorites.unshift(repo);
+        showToast('★ נשמר במועדפים!');
+      }
+      localStorage.setItem('claudehub_favs', JSON.stringify(favorites));
+      updateFavCounters();
+      renderCards(favMode ? favorites : currentRepos);
+      if (getGhToken()) await syncWithGist(true);
+    }
+
+    function toggleFavView() {
+      favMode = !favMode;
+      const btn = document.getElementById('favBtn');
+      btn.classList.toggle('u-btn-active', favMode);
+      if (favMode) {
+        document.getElementById('statusBar').textContent = `★ מציג ${favorites.length} פרויקטים שמורים`;
+        document.getElementById('moreBox').classList.add('hidden');
+        renderCards(favorites);
+      } else {
+        searchRepos(1);
+      }
+    }
+
+    function exportFavorites() {
+      const blob = new Blob([JSON.stringify(favorites, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'claudehub-favorites.json';
+      a.click();
+    }
+
+    function importFavorites(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('פורמט לא תקין');
+          const map = new Map();
+          [...favorites, ...imported].forEach(item => map.set(item.full_name, item));
+          favorites = Array.from(map.values());
+          localStorage.setItem('claudehub_favs', JSON.stringify(favorites));
+          updateFavCounters();
+          showToast(`יובאו ${imported.length} פריטים בהצלחה`);
+          if (getGhToken()) await syncWithGist(true);
+          if (favMode) renderCards(favorites);
+        } catch (err) {
+          showToast('שגיאה בייבוא הקובץ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function searchRepos(targetPage = 1) {
+      favMode = false;
+      document.getElementById('favBtn').classList.remove('u-btn-active');
+      page = targetPage;
+
+      const kw = document.getElementById('kwInput').value.trim();
+      const lang = document.getElementById('langSelect').value;
+      const stars = document.getElementById('starsSelect').value;
+      const sort = document.getElementById('sortSelect').value;
+      const claudeOnly = document.getElementById('claudeOnly').checked;
+
+      let qParts = [];
+      if (kw) qParts.push(kw);
+      if (claudeOnly && !kw.toLowerCase().includes('claude') && !kw.toLowerCase().includes('mcp')) {
+        qParts.push('(claude OR mcp)');
+      }
+      if (!qParts.length) qParts.push('mcp server claude');
+      if (lang) qParts.push(`language:${lang}`);
+      if (Number(stars) > 0) qParts.push(`stars:>=${stars}`);
+
+      const query = encodeURIComponent(qParts.join(' '));
+      const url = `https://api.github.com/search/repositories?q=${query}&sort=${sort}&order=desc&per_page=12&page=${page}`;
+
+      document.getElementById('hudScanState').textContent = 'SCANNING...';
+      document.getElementById('statusBar').textContent = '🔍 סורק מאגרים ב-GitHub...';
+
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        const token = getGhToken();
+        if (token) headers['Authorization'] = `token ${token}`;
+
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error(`GitHub API Error (${res.status})`);
+        const data = await res.json();
+
+        if (page === 1) {
+          currentRepos = data.items || [];
+        } else {
+          currentRepos = [...currentRepos, ...(data.items || [])];
+        }
+
+        document.getElementById('hudScanState').textContent = 'ONLINE';
+        document.getElementById('statusBar').textContent = `נמצאו ${data.total_count.toLocaleString()} מאגרים (מציג ${currentRepos.length})`;
+        document.getElementById('moreBox').classList.toggle('hidden', currentRepos.length >= data.total_count || (data.items || []).length < 12);
+        renderCards(currentRepos);
+      } catch (err) {
+        document.getElementById('hudScanState').textContent = 'ERROR';
+        document.getElementById('statusBar').textContent = '❌ ' + err.message;
+      }
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderCards(repos) {
+      const grid = document.getElementById('grid');
+      if (!repos.length) {
+        grid.innerHTML = '<div class="col-span-full text-center text-gray-400 py-10">לא נמצאו מאגרים להצגה.</div>';
+        return;
+      }
+      grid.innerHTML = repos.map(r => {
+        const isFav = favorites.some(f => f.full_name === r.full_name);
+        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2 py-0.5 rounded bg-black/60 border border-gray-700 text-[10px] font-mono text-gray-300">${escapeHtml(t)}</span>`).join('');
+        return `
+          <article class="unreal-card p-5 flex flex-col justify-between" onmousemove="const rect=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-rect.left)+'px');this.style.setProperty('--my',(event.clientY-rect.top)+'px')">
+            <div class="card-specular"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-mono font-bold text-sm text-white hover:underline break-all" dir="ltr">${escapeHtml(r.full_name)}</a>
+                <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-lg leading-none ${isFav ? 'text-amber-400' : 'text-gray-500 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
+              </div>
+              <p class="text-xs text-gray-300 leading-relaxed mb-3 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
+              <div class="flex flex-wrap gap-1.5 mb-4">${topics}</div>
+            </div>
+            <div class="relative z-10 pt-3 border-t border-gray-700/70">
+              <div class="flex items-center justify-between text-[11px] font-mono text-gray-400 mb-3">
+                <span>★ ${r.stargazers_count.toLocaleString()}</span>
+                <span>${escapeHtml(r.language || 'N/A')}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="playHudClick();viewReadme('${r.full_name}')" class="u-btn py-2 px-3 rounded-xl text-xs font-bold text-gray-100">📄 README</button>
+                <button onclick="playHudClick(920);sendToClaude('${r.full_name}')" class="u-btn-primary py-2 px-3 rounded-xl text-xs font-black">🤖 שלח ל-Claude</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function viewReadme(fullName) {
+      document.getElementById('mTitle').textContent = fullName + ' // README.md';
+      document.getElementById('mBody').textContent = 'טוען קובץ README...';
+      document.getElementById('readmeModal').classList.remove('hidden');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+          headers: { 'Accept': 'application/vnd.github.raw' }
+        });
+        if (!res.ok) throw new Error('לא נמצא קובץ README');
+        const txt = await res.text();
+        document.getElementById('mBody').textContent = txt.slice(0, 18000);
+      } catch (e) {
+        document.getElementById('mBody').textContent = e.message;
+      }
+    }
+
+    async function sendToClaude(fullName) {
+      const repo = currentRepos.find(r => r.full_name === fullName) || favorites.find(r => r.full_name === fullName);
+      if (!repo) return;
+
+      showToast('⏳ מכין בריף מובנה עבור Claude...');
+      let readmeSnippet = '';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+          headers: { 'Accept': 'application/vnd.github.raw' }
+        });
+        if (res.ok) {
+          const fullText = await res.text();
+          readmeSnippet = fullText.slice(0, 2800);
+        }
+      } catch (e) {}
+
+      const promptText = `אני מעוניין לבחון ולהטמיע את מאגר ה-GitHub הבא:
+שם המאגר: ${repo.full_name}
+קישור: ${repo.html_url}
+שפה עיקרית: ${repo.language || 'לא צוין'} | כוכבים: ${repo.stargazers_count}
+תיאור: ${repo.description || 'אין'}
+
+אנא נתח את הפרויקט וספק לי תשובה מסודרת בעברית הכוללת:
+1. מטרת הפרויקט ואיך הוא עובד.
+2. תצוגה מקדימה / תרחיש שימוש מעשי.
+3. תלויות ודרישות מוקדמות (Dependencies).
+4. בדיקת אבטחה והרשאות נדרשות.
+5. המלצות לשיפור או התאמה אישית.
+6. שלבי התקנה והפעלה מדויקים צעד אחר צעד.
+
+קטע מתוך ה-README לעיון:
+---
+${readmeSnippet || 'לא נטען README'}
+---`;
+
+      try {
+        await navigator.clipboard.writeText(promptText);
+        showToast('📋 הפרומפט המובנה הועתק ללוח! פותח את Claude...');
+      } catch (e) {
+        showToast('פותח את Claude...');
+      }
+
+      const encoded = encodeURIComponent(promptText.slice(0, 1800));
+      window.open(`https://claude.ai/new?q=${encoded}`, '_blank', 'noopener');
+    }
+
+    updateFavCounters();
+    updateSyncUI();
+    renderTopics();
+    if (getGhToken()) syncWithGist(false);
+    searchRepos(1);
   </script>
 </body>
 </html>
-
-
-
-
-
-
