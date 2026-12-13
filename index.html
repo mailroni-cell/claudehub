@@ -38,8 +38,8 @@
       --edge-mid: #74abc7;
     }
     * { box-sizing: border-box; }
-    body {
-      background: #05070b;
+    html, body {
+      background-color: #05070b;
       color: #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
@@ -50,17 +50,18 @@
     #webgl-bg {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       z-index: 0;
       pointer-events: none;
+      background-color: #05070b;
     }
     .depth-vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.28) 65%, rgba(0,0,0,0.82) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.02) 0%, rgba(5,7,11,0.38) 65%, rgba(3,4,7,0.88) 100%);
     }
 
     .heavy-plate {
@@ -68,7 +69,7 @@
       background:
         radial-gradient(circle at 18% 12%, rgba(255,255,255,0.12), transparent 45%),
         repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px),
-        linear-gradient(165deg, rgba(64, 74, 94, 0.94) 0%, rgba(26, 31, 43, 0.96) 52%, rgba(11, 14, 20, 0.99) 100%);
+        linear-gradient(165deg, rgba(64, 74, 94, 0.96) 0%, rgba(26, 31, 43, 0.98) 52%, rgba(11, 14, 20, 0.995) 100%);
       border-top: 2px solid var(--edge-hi);
       border-left: 2px solid var(--edge-mid);
       border-right: 2px solid var(--edge-mid);
@@ -81,43 +82,12 @@
         inset 0 -4px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* במה תלת-ממדית לקרוסלת גלילה לאחור */
-    .carousel-stage {
-      perspective: 1400px;
-      transform-style: preserve-3d;
-    }
-    .carousel-deck {
-      transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-    }
-    .carousel-deck.recede-up {
-      opacity: 0;
-      transform: translate3d(0, -140px, -460px) rotateX(26deg) scale(0.86);
-      pointer-events: none;
-    }
-    .carousel-deck.recede-down {
-      opacity: 0;
-      transform: translate3d(0, 140px, -460px) rotateX(-26deg) scale(0.86);
-      pointer-events: none;
-    }
-    .carousel-deck.enter-from-up {
-      opacity: 0;
-      transform: translate3d(0, -110px, -320px) rotateX(18deg) scale(0.9);
-    }
-    .carousel-deck.enter-from-down {
-      opacity: 0;
-      transform: translate3d(0, 110px, -320px) rotateX(-18deg) scale(0.9);
-    }
-    .carousel-deck.active-view {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
-    }
-
     .armor-tile {
       position: relative;
       min-height: 430px;
       border-radius: 22px;
       overflow: hidden;
+      background-color: #090c12;
       box-shadow:
         0 26px 52px -10px rgba(0, 0, 0, 0.98),
         0 11px 0 -2px #141923,
@@ -149,11 +119,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 1.75rem 1.75rem 1.8rem 1.75rem;
+      padding: 1.75rem 1.75rem 1.65rem 1.75rem;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
-    /* כיתוב ירוק של מחשב בתוך האריחים בלבד */
     .tile-crt-text {
       color: var(--tile-crt-green) !important;
       text-shadow: 0 0 8px rgba(57, 255, 20, 0.32), 0 2px 5px rgba(0, 0, 0, 0.95);
@@ -163,7 +132,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(180deg, rgba(35, 42, 58, 0.96) 0%, rgba(11, 14, 21, 0.99) 100%);
+      background: linear-gradient(180deg, rgba(35, 42, 58, 0.97) 0%, rgba(11, 14, 21, 0.995) 100%);
       backdrop-filter: blur(16px);
       border-bottom: 2px solid #96a8c7;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
@@ -176,73 +145,93 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.92);
     }
 
+    /* כפתורים תלת-ממדיים בולטים עם טקסטורה וצל עמוק */
     .u-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #5c6b8c 0%, #2d364a 52%, #161b26 100%);
-      border-top: 1.5px solid rgba(255, 255, 255, 0.5);
-      border-left: 1.5px solid #8697b8;
-      border-right: 1.5px solid #8697b8;
-      border-bottom: 2px solid #b8c7e0;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 5px),
+        linear-gradient(180deg, #6c7ea3 0%, #364159 48%, #181e2b 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.62);
+      border-left: 2px solid #96a8c9;
+      border-right: 2px solid #7586a8;
+      border-bottom: 3px solid #090c12;
+      border-radius: 12px;
       box-shadow:
-        0 5px 0 0 #0b0e14,
-        0 9px 18px rgba(0, 0, 0, 0.88),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.72);
+        0 7px 0 0 #07090e,
+        0 13px 22px rgba(0, 0, 0, 0.92),
+        inset 0 2px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.82);
       transition: transform 0.08s ease, box-shadow 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
       cursor: pointer;
     }
     .u-btn:hover {
-      filter: brightness(1.15);
+      filter: brightness(1.14);
+      transform: translateY(-2px);
       border-color: var(--primary);
-      border-bottom-color: var(--primary);
-      box-shadow: 0 5px 0 0 #0b0e14, 0 0 16px var(--primary-glow), inset 0 1.5px 0 rgba(255,255,255,0.42);
+      box-shadow:
+        0 9px 0 0 #07090e,
+        0 16px 26px rgba(0, 0, 0, 0.95),
+        0 0 18px var(--primary-glow),
+        inset 0 2px 1px rgba(255,255,255,0.48);
     }
     .u-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 0 #0b0e14, 0 2px 6px rgba(0, 0, 0, 0.92);
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 0 #07090e, 0 4px 10px rgba(0, 0, 0, 0.95);
     }
     .u-btn-active {
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 5px),
+        linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
       border-color: #ffffff !important;
-      border-bottom-color: #ffffff !important;
+      border-bottom-color: #1a0504 !important;
       color: #ffffff !important;
       transform: translateY(2px);
-      box-shadow: 0 3px 0 0 #0b0e14, 0 0 20px var(--primary-glow), inset 0 2px 4px rgba(255,255,255,0.5) !important;
+      box-shadow:
+        0 4px 0 0 #07090e,
+        0 0 22px var(--primary-glow),
+        inset 0 2px 4px rgba(255,255,255,0.55) !important;
     }
     .u-btn-primary {
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      border-top: 1.5px solid rgba(255, 255, 255, 0.58);
-      border-left: 1.5px solid rgba(255, 255, 255, 0.42);
-      border-right: 1.5px solid rgba(255, 255, 255, 0.42);
-      border-bottom: 2px solid #ffd6d2;
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 5px),
+        linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.72);
+      border-left: 2px solid rgba(255, 255, 255, 0.48);
+      border-right: 2px solid rgba(255, 255, 255, 0.35);
+      border-bottom: 3px solid #240503;
+      border-radius: 12px;
       color: #ffffff;
       text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
       box-shadow:
-        0 6px 0 0 #0b0e14,
-        0 0 22px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.48),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+        0 8px 0 0 #07090e,
+        0 14px 24px rgba(0, 0, 0, 0.94),
+        0 0 24px var(--primary-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 7px rgba(0, 0, 0, 0.65);
       transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
       cursor: pointer;
     }
     .u-btn-primary:hover {
-      filter: brightness(1.13);
-      transform: translateY(-1px);
-      box-shadow: 0 7px 0 0 #0b0e14, 0 0 28px var(--primary-glow);
+      filter: brightness(1.14);
+      transform: translateY(-2px);
+      box-shadow:
+        0 10px 0 0 #07090e,
+        0 18px 28px rgba(0, 0, 0, 0.96),
+        0 0 30px var(--primary-glow);
     }
     .u-btn-primary:active {
-      transform: translateY(5px);
-      box-shadow: 0 1px 0 0 #0b0e14;
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 0 #07090e, 0 4px 10px rgba(0, 0, 0, 0.95);
     }
 
     .q-badge-btn {
       width: 34px;
       height: 34px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #7888a6 0%, #232c3d 65%, #0b0f18 100%);
+      background: radial-gradient(circle at 30% 30%, #8698ba 0%, #263042 65%, #0b0f18 100%);
       border: 1.5px solid #e2e8f0;
       color: #ffffff;
       font-family: 'Orbitron', monospace;
@@ -251,13 +240,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 0 #0b0e14, 0 5px 12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.45);
+      box-shadow: 0 4px 0 #07090e, 0 6px 14px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.48);
       cursor: pointer;
     }
     .q-badge-btn:hover {
       background: radial-gradient(circle at 30% 30%, var(--primary) 0%, var(--primary-dark) 100%);
       border-color: #ffffff;
-      box-shadow: 0 3px 0 #0b0e14, 0 0 14px var(--primary-glow);
+      box-shadow: 0 4px 0 #07090e, 0 0 14px var(--primary-glow);
     }
 
     .hud-input {
@@ -381,22 +370,11 @@
       </div>
     </section>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
-      <div id="statusBar" class="text-base sm:text-lg font-bold text-gray-100">טוען מאגרים מומלצים...</div>
-      <div class="flex items-center gap-2 text-xs sm:text-sm font-mono text-gray-200">
-        <span>כיוון גלילה לאחור:</span>
-        <button id="dirUpBtn" onclick="setScrollDir('up')" class="u-btn u-btn-active px-3 py-1.5 rounded-lg font-bold text-white">⬆ למעלה</button>
-        <button id="dirDownBtn" onclick="setScrollDir('down')" class="u-btn px-3 py-1.5 rounded-lg font-bold text-white">⬇ למטה</button>
-      </div>
-    </div>
-
-    <div class="carousel-stage">
-      <div id="grid" class="carousel-deck active-view grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
-    </div>
-
+    <div id="statusBar" class="text-base sm:text-lg font-bold text-gray-100 mb-5 px-1">טוען מאגרים מומלצים...</div>
+    <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
     <div id="moreBox" class="hidden mt-9 flex flex-wrap items-center justify-center gap-3">
       <button id="prevBatchBtn" onclick="playHudClick(560);prevBatch()" class="hidden u-btn px-6 py-3.5 rounded-xl font-bold text-base text-white">⏮ 12 קודמים</button>
-      <button id="nextBatchBtn" onclick="playHudClick(760);nextBatch()" class="u-btn-primary px-8 py-3.5 rounded-xl font-black text-base">➕ הצג 12 הבאים (גלילה תלת-ממדית)</button>
+      <button id="nextBatchBtn" onclick="playHudClick(760);nextBatch()" class="u-btn-primary px-8 py-3.5 rounded-xl font-black text-base">➕ הצג 12 הבאים</button>
     </div>
   </main>
 
@@ -465,7 +443,6 @@
   <script>
     let isT1000 = false;
     let activeAccentHex = 0xff3b30;
-    let scrollDirection = 'up';
 
     function toggleHudTheme() {
       isT1000 = !isT1000;
@@ -475,12 +452,6 @@
       document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 METAL // ONLINE' : 'METAL COMMAND // ONLINE';
       if (window.updateSceneAccent) window.updateSceneAccent(activeAccentHex);
       renderCards(getVisibleSlice());
-    }
-
-    function setScrollDir(dir) {
-      scrollDirection = dir;
-      document.getElementById('dirUpBtn').classList.toggle('u-btn-active', dir === 'up');
-      document.getElementById('dirDownBtn').classList.toggle('u-btn-active', dir === 'down');
     }
 
     setInterval(() => {
@@ -544,7 +515,8 @@
     (function initRich3DEnvironment() {
       try {
         const canvas = document.getElementById('webgl-bg');
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+        renderer.setClearColor(0x05070b, 1);
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -625,13 +597,13 @@
       } catch (e) {}
     })();
 
-    // פלטת מתכת כהה מקורית עבור כל אריח
     const activeTileCleanups = [];
     function mountRoundedHeavyMetalTile(bgEl, cardEl) {
       try {
         const width = cardEl.clientWidth || 350;
         const height = cardEl.clientHeight || 430;
-        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true });
+        renderer.setClearColor(0x090c12, 1);
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         bgEl.innerHTML = '';
@@ -917,6 +889,7 @@
     function clearGhToken() {
       localStorage.removeItem('claudehub_gh_token');
       localStorage.removeItem('claudehub_gist_id');
+      document.getElementById('ghTokenInput').value = '';
       document.getElementById('tokenModal').classList.add('hidden');
       updateSyncUI();
     }
@@ -1030,43 +1003,22 @@
       document.getElementById('statusBar').textContent = `נמצאו ${totalCount.toLocaleString()} מאגרים | קבוצה ${batchIndex + 1} (פריטים ${start + 1}–${Math.min(end, allRepos.length)})`;
     }
 
-    async function transitionToBatch(nextIdx) {
-      const deck = document.getElementById('grid');
-      const recedeClass = scrollDirection === 'up' ? 'recede-up' : 'recede-down';
-      const enterClass = scrollDirection === 'up' ? 'enter-from-down' : 'enter-from-up';
-
-      deck.classList.remove('active-view', 'enter-from-up', 'enter-from-down');
-      deck.classList.add(recedeClass);
-
-      await new Promise(r => setTimeout(r, 420));
-
-      batchIndex = nextIdx;
+    async function nextBatch() {
+      batchIndex += 1;
       const neededCount = (batchIndex + 1) * BATCH_SIZE;
-
       if (allRepos.length < neededCount) {
         const ghPage = Math.floor(allRepos.length / 12) + 1;
         await fetchGitHubPage(ghPage);
       }
-
       renderCards(getVisibleSlice());
       updateBatchControls();
-
-      deck.classList.remove('recede-up', 'recede-down');
-      deck.classList.add(enterClass);
-      void deck.offsetWidth;
-      requestAnimationFrame(() => {
-        deck.classList.remove('enter-from-up', 'enter-from-down');
-        deck.classList.add('active-view');
-      });
-    }
-
-    async function nextBatch() {
-      await transitionToBatch(batchIndex + 1);
     }
 
     async function prevBatch() {
       if (batchIndex > 0) {
-        await transitionToBatch(batchIndex - 1);
+        batchIndex -= 1;
+        renderCards(getVisibleSlice());
+        updateBatchControls();
       }
     }
 
@@ -1138,7 +1090,7 @@
         const isFav = favorites.some(f => f.full_name === r.full_name);
         const isTranslated = !!translatedState[r.full_name] && !!translationCache[r.full_name];
         const shownDesc = isTranslated ? translationCache[r.full_name] : (r.description || 'אין תיאור זמין למאגר זה.');
-        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/75 border border-gray-500/80 text-xs font-mono font-bold tile-crt-text">${escapeHtml(t)}</span>`).join('');
+        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/80 border border-slate-700 text-xs font-mono font-bold tile-crt-text">${escapeHtml(t)}</span>`).join('');
         const cardId = `card-armor-${idx}`;
         const bgId = `bg-armor-${idx}`;
         return `
@@ -1160,12 +1112,12 @@
                 ` : ''}
                 <div class="flex flex-wrap gap-1.5 mb-5">${topics}</div>
               </div>
-              <div class="pt-4 pb-2 border-t border-gray-500/60">
+              <div class="pt-4 pb-1 border-t border-slate-900/95">
                 <div class="flex items-center justify-between text-xs sm:text-sm font-mono font-bold mb-3.5 tile-crt-text">
                   <span>★ ${r.stargazers_count.toLocaleString()}</span>
                   <span>${escapeHtml(r.language || 'N/A')}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 mb-2.5">
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
                   <button onclick="playHudClick();viewReadme('${r.full_name}')" class="u-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-gray-100">📄 README</button>
                   <button onclick="playHudClick(880);openCloudProjectBuilder('${r.full_name}')" class="u-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-cyan-200">☁️ Cloud Project</button>
                 </div>
