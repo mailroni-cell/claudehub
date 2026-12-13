@@ -25,7 +25,7 @@
     :root {
       --primary: #ff3b30;
       --primary-dark: #5c0602;
-      --primary-glow: rgba(255, 59, 48, 0.34);
+      --primary-glow: rgba(255, 59, 48, 0.32);
       --edge-hi: rgba(255, 255, 255, 0.42);
       --edge-mid: #8899b8;
       --bottom-lip: #b6c4dc;
@@ -33,7 +33,7 @@
     body.theme-t1000 {
       --primary: #00d2ff;
       --primary-dark: #003b52;
-      --primary-glow: rgba(0, 210, 255, 0.34);
+      --primary-glow: rgba(0, 210, 255, 0.32);
       --edge-hi: rgba(215, 250, 255, 0.46);
       --edge-mid: #74abc7;
       --bottom-lip: #a8d8f0;
@@ -61,7 +61,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.45) 58%, rgba(0,0,0,0.92) 100%);
+      background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.015) 0%, rgba(0,0,0,0.35) 62%, rgba(0,0,0,0.86) 100%);
     }
 
     /* פלטת מתכת מרכזית עם קו תחתון ברור ודופן עבה */
@@ -70,7 +70,7 @@
       background:
         radial-gradient(circle at 18% 12%, rgba(255,255,255,0.1), transparent 45%),
         repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px),
-        linear-gradient(165deg, rgba(60, 69, 88, 0.94) 0%, rgba(25, 30, 41, 0.96) 52%, rgba(11, 13, 19, 0.99) 100%);
+        linear-gradient(165deg, rgba(60, 69, 88, 0.92) 0%, rgba(25, 30, 41, 0.95) 52%, rgba(11, 13, 19, 0.98) 100%);
       border-top: 2px solid var(--edge-hi);
       border-left: 2px solid var(--edge-mid);
       border-right: 2px solid var(--edge-mid);
@@ -84,26 +84,21 @@
         inset 0 -4px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* אריח מתכת מלא עם קו תחתון מודגש */
+    /* אריח פלטת מתכת ללא מסגרת חיצונית מלאכותית: הגוף והקו התחתון מדברים ישירות */
     .cut-metal-tile {
       position: relative;
       min-height: 410px;
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
-      border-top: 2px solid rgba(255, 255, 255, 0.4);
-      border-left: 2px solid #7788a6;
-      border-right: 2px solid #7788a6;
-      border-bottom: 3px solid #aebdd6;
+      border-bottom: 3px solid #b6c4dc;
       box-shadow:
         0 26px 50px -10px rgba(0, 0, 0, 0.98),
         0 7px 0 0 #1b212e,
-        0 10px 0 0 #040507,
-        inset 0 2px 1px rgba(255, 255, 255, 0.25);
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        0 10px 0 0 #040507;
+      transition: transform 0.16s ease, border-bottom-color 0.2s ease, box-shadow 0.2s ease;
     }
     .cut-metal-tile:hover {
       transform: translateY(-3px);
-      border-color: var(--primary);
       border-bottom-color: var(--primary);
       box-shadow:
         0 32px 60px -8px rgba(0, 0, 0, 0.99),
@@ -129,8 +124,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 1.45rem 1.55rem;
-      background: linear-gradient(180deg, rgba(10, 13, 19, 0.36) 0%, rgba(8, 10, 15, 0.58) 100%);
+      padding: 1.55rem 1.65rem 1.65rem 1.65rem;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
@@ -138,7 +132,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(180deg, rgba(35, 42, 58, 0.96) 0%, rgba(11, 14, 21, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(35, 42, 58, 0.95) 0%, rgba(11, 14, 21, 0.98) 100%);
       backdrop-filter: blur(16px);
       border-bottom: 3px solid var(--bottom-lip);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
@@ -473,6 +467,7 @@
       } catch (e) {}
     }
 
+    // טקסטורת מתכת קבועה ועדינה
     function createFineBrushedMetalTexture() {
       const size = 512;
       const canvas = document.createElement('canvas');
@@ -507,86 +502,82 @@
 
     const fineMetalTex = createFineBrushedMetalTexture();
 
-    (function initBackdropScene() {
+    // רקע תלת-ממדי דינמי ולא חזרתי על כל שטח המסך (זרימה אורגנית מתפתחת, עומק משתנה ותאורה דינמית)
+    (function initEvolving3DField() {
       try {
         const canvas = document.getElementById('webgl-bg');
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x040507, 0.026);
+        scene.fog = new THREE.FogExp2(0x040507, 0.018);
 
-        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
-        camera.position.set(0, 7.5, 22);
-        camera.lookAt(0, 0, 0);
+        const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 160);
+        camera.position.set(0, 0, 28);
 
-        scene.add(new THREE.AmbientLight(0x2d3748, 1.15));
+        scene.add(new THREE.AmbientLight(0x334155, 1.35));
 
-        const dirLight = new THREE.DirectionalLight(0xdbeafe, 1.85);
-        dirLight.position.set(12, 18, 14);
-        dirLight.castShadow = true;
-        scene.add(dirLight);
+        const driftLightA = new THREE.PointLight(activeAccentHex, 2.4, 55);
+        driftLightA.position.set(0, 0, 12);
+        scene.add(driftLightA);
 
-        const pointLight = new THREE.PointLight(activeAccentHex, 1.5, 35);
-        pointLight.position.set(-6, 5, 8);
-        scene.add(pointLight);
+        const driftLightB = new THREE.DirectionalLight(0xcbd5e1, 1.7);
+        driftLightB.position.set(-14, 16, 18);
+        scene.add(driftLightB);
 
-        const floorMat = new THREE.MeshStandardMaterial({
-          color: 0x10141c,
-          metalness: 0.78,
-          roughness: 0.48,
+        const fieldMat = new THREE.MeshStandardMaterial({
+          color: 0x364154,
+          map: fineMetalTex,
           bumpMap: fineMetalTex,
-          bumpScale: 0.02
-        });
-        const floor = new THREE.Mesh(new THREE.BoxGeometry(65, 1.2, 65), floorMat);
-        floor.position.set(0, -5.5, 0);
-        floor.receiveShadow = true;
-        scene.add(floor);
-
-        const pillarMat = new THREE.MeshStandardMaterial({
-          color: 0x1c2330,
-          metalness: 0.82,
-          roughness: 0.42,
-          bumpMap: fineMetalTex,
-          bumpScale: 0.025
+          bumpScale: 0.025,
+          metalness: 0.84,
+          roughness: 0.34
         });
 
-        const pillars = [];
-        const shape = new THREE.Shape();
-        shape.moveTo(-1.4, -2.2);
-        shape.lineTo(1.4, -2.2);
-        shape.lineTo(1.8, 2.2);
-        shape.lineTo(-1.8, 2.2);
-        shape.closePath();
+        const unitGeo = new THREE.OctahedronGeometry(0.95, 1);
+        const unitCount = 46;
+        const fieldUnits = [];
 
-        const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-          depth: 0.85,
-          bevelEnabled: true,
-          bevelSegments: 3,
-          steps: 1,
-          bevelSize: 0.12,
-          bevelThickness: 0.12
-        });
+        for (let i = 0; i < unitCount; i++) {
+          const mesh = new THREE.Mesh(unitGeo, fieldMat);
+          const seedA = ((i * 73) % 100) / 100;
+          const seedB = ((i * 41) % 100) / 100;
+          const seedC = ((i * 19) % 100) / 100;
 
-        for (let i = -3; i <= 3; i++) {
-          const mesh = new THREE.Mesh(extrudeGeo, pillarMat);
-          mesh.position.set(i * 5.2, -1.2, -9 - Math.abs(i) * 1.4);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          mesh.position.set(
+            (seedA - 0.5) * 44,
+            (seedB - 0.5) * 28,
+            (seedC - 0.5) * 32 - 6
+          );
+          const s = 0.55 + (i % 5) * 0.26;
+          mesh.scale.set(s, s * 0.72, s);
           scene.add(mesh);
-          pillars.push({ mesh, baseY: mesh.position.y, phase: i * 0.8 });
+
+          fieldUnits.push({
+            mesh,
+            f1: 0.17 + (i % 7) * 0.043,
+            f2: 0.13 + ((i + 3) % 9) * 0.037,
+            f3: 0.11 + ((i + 5) % 6) * 0.049,
+            p1: i * 1.37,
+            p2: i * 2.11,
+            p3: i * 0.83
+          });
         }
 
-        window.updateSceneAccent = (hex) => { pointLight.color.setHex(hex); };
+        window.updateSceneAccent = (hex) => {
+          driftLightA.color.setHex(hex);
+        };
 
-        let pointerX = 0, pointerY = 0;
+        let pointerX = 0, pointerY = 0, scrollFactor = 0;
         window.addEventListener('pointermove', (e) => {
           pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
           pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
         });
+        window.addEventListener('scroll', () => {
+          const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+          scrollFactor = window.scrollY / maxScroll;
+        }, { passive: true });
 
         window.addEventListener('resize', () => {
           camera.aspect = window.innerWidth / window.innerHeight;
@@ -594,26 +585,43 @@
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        let clockTime = 0;
-        function animateBg() {
-          requestAnimationFrame(animateBg);
-          clockTime += 0.01;
-          pointLight.position.x = Math.sin(clockTime * 0.6) * 9;
-          pointLight.position.z = 6 + Math.cos(clockTime * 0.6) * 4;
-          pillars.forEach(p => {
-            p.mesh.position.y = p.baseY + Math.sin(clockTime + p.phase) * 0.2;
-            p.mesh.rotation.y = pointerX * 0.1 + Math.sin(clockTime * 0.35 + p.phase) * 0.06;
+        let elapsed = 0;
+        function evolveField() {
+          requestAnimationFrame(evolveField);
+          elapsed += 0.008;
+
+          // תנועה לא-מחזורית שמשתנה בהתמדה על פני כל המסך
+          const warpX = Math.sin(elapsed * 0.61) * Math.cos(elapsed * 0.23) * 14;
+          const warpY = Math.cos(elapsed * 0.47) * Math.sin(elapsed * 0.19) * 9;
+          driftLightA.position.x += (warpX + pointerX * 8 - driftLightA.position.x) * 0.03;
+          driftLightA.position.y += (warpY - pointerY * 6 - driftLightA.position.y) * 0.03;
+
+          fieldUnits.forEach((u) => {
+            const dx = Math.sin(elapsed * u.f1 + u.p1) + Math.cos(elapsed * u.f2 * 0.7 + u.p2) * 0.6;
+            const dy = Math.cos(elapsed * u.f2 + u.p2) + Math.sin(elapsed * u.f3 * 0.8 + u.p1) * 0.6;
+            const dz = Math.sin(elapsed * u.f3 + u.p3) * 2.2;
+
+            u.mesh.position.x += dx * 0.022;
+            u.mesh.position.y += dy * 0.018;
+            u.mesh.position.z += dz * 0.012;
+
+            u.mesh.rotation.x += 0.004 * Math.sin(elapsed * 0.3 + u.p1) + 0.002;
+            u.mesh.rotation.y += 0.005 * Math.cos(elapsed * 0.4 + u.p2) + 0.002;
           });
-          camera.position.x += (pointerX * 1.8 - camera.position.x) * 0.04;
-          camera.position.y += (7.5 - pointerY * 1.1 - camera.position.y) * 0.04;
-          camera.lookAt(0, 0, -2);
+
+          const camTargetX = pointerX * 3.5 + Math.sin(elapsed * 0.29) * 2.4;
+          const camTargetY = -pointerY * 2.5 + Math.cos(elapsed * 0.21) * 1.8 - scrollFactor * 4.5;
+          camera.position.x += (camTargetX - camera.position.x) * 0.035;
+          camera.position.y += (camTargetY - camera.position.y) * 0.035;
+          camera.lookAt(0, -scrollFactor * 2.0, 0);
+
           renderer.render(scene, camera);
         }
-        animateBg();
+        evolveField();
       } catch (e) {}
     })();
 
-    // פלטה חתוכה ממתכת עם מסמרות בולטות וברורות בפינות והשתקפות רכה
+    // פלטת מתכת ללא מסגרת מלבנית שמסביב, ומסמרות מובלטות בפינות הנראות
     const activeTileCleanups = [];
     function mountCutMetalPlate(bgEl, cardEl) {
       try {
@@ -640,17 +648,17 @@
 
         scene.add(new THREE.AmbientLight(0x475569, 1.55));
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
         keyLight.position.set(3.5, 4.5, 6.0);
         scene.add(keyLight);
 
-        const softCursorLight = new THREE.PointLight(activeAccentHex, 0.75, 10);
+        const softCursorLight = new THREE.PointLight(activeAccentHex, 0.72, 10);
         softCursorLight.position.set(0, 0, 3.2);
         scene.add(softCursorLight);
 
-        const w = frustumW * 0.485;
-        const h = frustumH * 0.485;
-        const cornerCut = 0.24;
+        const w = frustumW * 0.49;
+        const h = frustumH * 0.49;
+        const cornerCut = 0.22;
 
         const plateShape = new THREE.Shape();
         plateShape.moveTo(-w + cornerCut, -h);
@@ -686,28 +694,29 @@
         const plateMesh = new THREE.Mesh(plateGeo, plateMat);
         plateGroup.add(plateMesh);
 
-        // מסמרות בהירות ובולטות ב-4 הפינות
-        const rivetGeo = new THREE.SphereGeometry(0.145, 16, 12);
+        // מסמרות מובלטות וברורות ב-4 הפינות הפנויות (מעל השם ומתחת לשורת הכפתורים)
+        const rivetGeo = new THREE.SphereGeometry(0.15, 16, 12);
         const rivetMat = new THREE.MeshStandardMaterial({
-          color: 0xdbe5f4,
-          emissive: 0x1e293b,
-          emissiveIntensity: 0.35,
-          metalness: 0.88,
-          roughness: 0.28
+          color: 0xe2ecfa,
+          emissive: 0x334155,
+          emissiveIntensity: 0.45,
+          metalness: 0.9,
+          roughness: 0.25
         });
 
-        const padX = Math.min(0.44, w * 0.14);
-        const padY = Math.min(0.42, h * 0.11);
+        const padX = Math.min(0.36, w * 0.12);
+        const topY = h - 0.26;
+        const botY = -h + 0.26;
         const rivetCoords = [
-          [-w + padX, h - padY],
-          [w - padX, h - padY],
-          [-w + padX, -h + padY],
-          [w - padX, -h + padY]
+          [-w + padX, topY],
+          [w - padX, topY],
+          [-w + padX, botY],
+          [w - padX, botY]
         ];
         rivetCoords.forEach(([rx, ry]) => {
           const rivet = new THREE.Mesh(rivetGeo, rivetMat);
-          rivet.scale.set(1, 1, 0.7);
-          rivet.position.set(rx, ry, 0.25);
+          rivet.scale.set(1.05, 1.05, 0.75);
+          rivet.position.set(rx, ry, 0.28);
           plateGroup.add(rivet);
         });
 
@@ -1080,7 +1089,7 @@
           <article id="${cardId}" class="cut-metal-tile">
             <div id="${bgId}" class="cut-metal-canvas-layer"></div>
             <div class="cut-metal-content">
-              <div>
+              <div class="pt-2">
                 <div class="flex items-start justify-between gap-2 mb-3">
                   <a href="${r.html_url}" target="_blank" rel="noopener" class="font-cyber font-bold text-base sm:text-xl text-white hover:underline break-all leading-snug" dir="ltr">${escapeHtml(r.full_name)}</a>
                   <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-2xl leading-none ${isFav ? 'text-amber-400' : 'text-gray-300 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
@@ -1088,7 +1097,7 @@
                 <p class="text-sm sm:text-base text-gray-100 leading-relaxed mb-4 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
                 <div class="flex flex-wrap gap-1.5 mb-5">${topics}</div>
               </div>
-              <div class="pt-4 border-t border-gray-500/60">
+              <div class="pt-4 pb-2 border-t border-gray-500/60">
                 <div class="flex items-center justify-between text-xs sm:text-sm font-mono font-bold text-gray-200 mb-3.5">
                   <span>★ ${r.stargazers_count.toLocaleString()}</span>
                   <span>${escapeHtml(r.language || 'N/A')}</span>
