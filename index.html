@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClaudeHub // CYBER METAL TACTICAL HUD</title>
+  <title>ClaudeHub // 3D INDUSTRIAL METAL COMMAND</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,27 +24,29 @@
   <style>
     :root {
       --primary: #ff3b30;
-      --primary-dark: #6b0803;
-      --primary-glow: rgba(255, 59, 48, 0.62);
-      --metal-hi: rgba(255, 255, 255, 0.28);
-      --metal-edge: #7b8ba8;
+      --primary-dark: #5c0602;
+      --primary-glow: rgba(255, 59, 48, 0.65);
+      --edge-hi: rgba(255, 255, 255, 0.36);
+      --edge-mid: #7d8da8;
     }
     body.theme-t1000 {
       --primary: #00d2ff;
-      --primary-dark: #00445c;
-      --primary-glow: rgba(0, 210, 255, 0.62);
-      --metal-hi: rgba(210, 248, 255, 0.34);
-      --metal-edge: #6fa3bd;
+      --primary-dark: #003b52;
+      --primary-glow: rgba(0, 210, 255, 0.65);
+      --edge-hi: rgba(215, 250, 255, 0.42);
+      --edge-mid: #6fa4bf;
     }
     * { box-sizing: border-box; }
     body {
-      background: #050608;
+      background: #040507;
       color: #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
       user-select: none;
     }
     input, textarea, pre { user-select: text; }
+
+    /* סצנת הרקע התלת-ממדית המלאה */
     #webgl-bg {
       position: fixed;
       inset: 0;
@@ -53,203 +55,188 @@
       z-index: 0;
       pointer-events: none;
     }
-    .cyber-vignette {
+    .depth-vignette {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background:
-        radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.86) 100%),
-        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 4px);
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.92) 100%);
     }
-    .telemetry-strip {
+
+    /* פלטות מתכת כבדות עם עובי וצללים רב-שכבתיים */
+    .heavy-plate {
       position: relative;
-      z-index: 30;
-      background: linear-gradient(180deg, #1d222e 0%, #0a0c10 100%);
-      border-bottom: 1px solid #3c475c;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,0.12), transparent 45%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px),
+        linear-gradient(165deg, rgba(58, 66, 84, 0.92) 0%, rgba(25, 30, 40, 0.95) 52%, rgba(10, 12, 17, 0.98) 100%);
+      border: 2px solid var(--edge-mid);
+      border-top-color: var(--edge-hi);
+      border-bottom-color: #05070a;
+      border-radius: 22px;
+      box-shadow:
+        0 34px 70px -14px rgba(0, 0, 0, 0.98),
+        0 12px 0 0 #05070a,
+        0 15px 0 1px rgba(255,255,255,0.08),
+        inset 0 2px 1px 0 var(--edge-hi),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.92);
     }
+
+    /* קונטיינר אריח פרויקט תלת-ממדי אמיתי */
+    .tile-3d-shell {
+      position: relative;
+      border-radius: 20px;
+      background:
+        linear-gradient(170deg, rgba(46, 53, 68, 0.92) 0%, rgba(18, 22, 30, 0.96) 58%, rgba(8, 10, 14, 0.99) 100%);
+      border: 1.5px solid #64748b;
+      border-top-color: rgba(255,255,255,0.38);
+      border-bottom-color: #040507;
+      box-shadow:
+        0 28px 54px -10px rgba(0, 0, 0, 0.98),
+        0 10px 0 0 #040507,
+        0 0 28px -8px var(--primary-glow),
+        inset 0 2px 1px rgba(255,255,255,0.28),
+        inset 0 -5px 14px rgba(0,0,0,0.9);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tile-3d-shell:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow:
+        0 34px 66px -8px rgba(0, 0, 0, 0.99),
+        0 10px 0 0 #040507,
+        0 0 38px -2px var(--primary-glow),
+        inset 0 2px 1px rgba(255,255,255,0.42);
+    }
+    .tile-canvas-wrap {
+      width: 100%;
+      height: 168px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      background: #06080c;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.95), 0 2px 0 rgba(255, 255, 255, 0.12);
+    }
+    .tile-canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
     .hud-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(180deg, rgba(27, 32, 44, 0.95) 0%, rgba(11, 13, 19, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(32, 38, 52, 0.95) 0%, rgba(10, 12, 18, 0.98) 100%);
       backdrop-filter: blur(16px);
-      border-bottom: 2px solid #3b465c;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border-bottom: 2px solid #475569;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
-    /* פלטות מתכת כבדות */
-    .metal-plate {
+    .telemetry-strip {
       position: relative;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(255,255,255,0.08), transparent 45%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.022) 0px, rgba(255,255,255,0.022) 2px, transparent 2px, transparent 7px),
-        repeating-linear-gradient(135deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 4px, transparent 4px, transparent 12px),
-        linear-gradient(165deg, rgba(46, 53, 69, 0.96) 0%, rgba(22, 26, 36, 0.98) 52%, rgba(11, 13, 18, 0.99) 100%);
-      border: 1.5px solid var(--metal-edge);
-      border-top-color: rgba(255,255,255,0.42);
-      border-bottom-color: #090b0f;
-      border-radius: 22px;
-      box-shadow:
-        0 28px 60px -12px rgba(0, 0, 0, 0.96),
-        0 10px 0 0 #06080b,
-        inset 0 2px 1px 0 var(--metal-hi),
-        inset 0 -4px 12px rgba(0, 0, 0, 0.9);
+      z-index: 30;
+      background: linear-gradient(180deg, #1e2433 0%, #090b10 100%);
+      border-bottom: 1px solid #3f4b63;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.94);
     }
-    /* אריחי מתכת תעשייתיים */
-    .metal-tile {
-      position: relative;
-      overflow: hidden;
-      transform-style: preserve-3d;
-      background:
-        radial-gradient(circle at 80% 15%, rgba(255,255,255,0.07), transparent 45%),
-        repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 5px),
-        linear-gradient(170deg, rgba(50, 58, 76, 0.97) 0%, rgba(24, 29, 39, 0.98) 55%, rgba(12, 14, 20, 0.99) 100%);
-      border: 1.5px solid #586682;
-      border-top-color: rgba(255,255,255,0.38);
-      border-bottom-color: #090b0f;
-      border-radius: 20px;
-      box-shadow:
-        0 22px 44px -10px rgba(0, 0, 0, 0.95),
-        0 9px 0 0 #06080c,
-        inset 0 2px 1px 0 var(--metal-hi),
-        inset 0 -4px 12px rgba(0, 0, 0, 0.82);
-      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .metal-tile::before, .metal-tile::after {
-      content: '';
-      position: absolute;
-      top: 12px;
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #64748b 65%, #090d16);
-      box-shadow: 0 1px 3px #000, inset 0 1px 1px rgba(255,255,255,0.7);
-      z-index: 3;
-    }
-    .metal-tile::before { right: 12px; }
-    .metal-tile::after { left: 12px; }
-    .metal-tile:hover {
-      border-color: var(--primary);
-      transform: translateY(-3px);
-      box-shadow:
-        0 30px 58px -10px rgba(0, 0, 0, 0.98),
-        0 9px 0 0 #06080c,
-        0 0 36px -2px var(--primary-glow),
-        inset 0 2px 1px 0 rgba(255, 255, 255, 0.42);
-    }
-    .tile-specular {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.2), transparent 65%);
-      z-index: 1;
-    }
-    .metal-tile:hover .tile-specular { opacity: 1; }
 
     .u-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #434e66 0%, #252b3a 52%, #151923 100%);
-      border: 1px solid #677796;
-      border-top-color: rgba(255, 255, 255, 0.36);
-      border-bottom-color: #0d1017;
+      background: linear-gradient(180deg, #4b5773 0%, #262d3d 52%, #131721 100%);
+      border: 1px solid #7586a8;
+      border-top-color: rgba(255, 255, 255, 0.42);
+      border-bottom-color: #090b10;
       box-shadow:
-        0 5px 0 0 #07090d,
-        0 9px 18px rgba(0, 0, 0, 0.8),
-        inset 0 1px 0 rgba(255, 255, 255, 0.26),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.7);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, filter 0.15s ease;
+        0 5px 0 0 #05070a,
+        0 10px 20px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.75);
+      transition: transform 0.08s ease, box-shadow 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
       cursor: pointer;
     }
     .u-btn:hover {
-      filter: brightness(1.15);
+      filter: brightness(1.16);
       border-color: var(--primary);
-      box-shadow:
-        0 5px 0 0 #07090d,
-        0 0 20px var(--primary-glow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: 0 5px 0 0 #05070a, 0 0 22px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,0.4);
     }
     .u-btn:active {
       transform: translateY(4px);
-      box-shadow: 0 1px 0 0 #07090d, 0 2px 6px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 1px 0 0 #05070a, 0 2px 6px rgba(0, 0, 0, 0.92);
     }
     .u-btn-active {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
       border-color: #ffffff !important;
       color: #ffffff !important;
       transform: translateY(2px);
-      box-shadow:
-        0 3px 0 0 #06070b,
-        0 0 26px var(--primary-glow),
-        inset 0 2px 4px rgba(255, 255, 255, 0.5) !important;
+      box-shadow: 0 3px 0 0 #05070a, 0 0 28px var(--primary-glow), inset 0 2px 4px rgba(255,255,255,0.5) !important;
     }
     .u-btn-primary {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.52);
       color: #ffffff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95);
       box-shadow:
-        0 6px 0 0 #06080c,
-        0 0 28px var(--primary-glow),
-        inset 0 2px 1px rgba(255, 255, 255, 0.5),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+        0 6px 0 0 #05070a,
+        0 0 30px var(--primary-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.6);
       transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
       cursor: pointer;
     }
     .u-btn-primary:hover {
-      filter: brightness(1.13);
+      filter: brightness(1.14);
       transform: translateY(-1px);
-      box-shadow: 0 7px 0 0 #06080c, 0 0 36px var(--primary-glow), inset 0 2px 1px rgba(255, 255, 255, 0.6);
+      box-shadow: 0 7px 0 0 #05070a, 0 0 38px var(--primary-glow);
     }
-    .u-btn-primary:active { transform: translateY(5px); box-shadow: 0 1px 0 0 #06080c; }
+    .u-btn-primary:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 0 #05070a;
+    }
 
     .q-badge-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #5b6982 0%, #1f2937 65%, #090d16 100%);
-      border: 1px solid #cbd5e1;
+      background: radial-gradient(circle at 30% 30%, #64748b 0%, #1e293b 65%, #090d16 100%);
+      border: 1px solid #e2e8f0;
       color: #ffffff;
       font-family: 'Orbitron', monospace;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 0 #06080c, 0 4px 10px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.4);
-      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+      box-shadow: 0 3px 0 #05070a, 0 5px 12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.45);
       cursor: pointer;
     }
     .q-badge-btn:hover {
       background: radial-gradient(circle at 30% 30%, var(--primary) 0%, var(--primary-dark) 100%);
       border-color: #ffffff;
-      box-shadow: 0 3px 0 #06080c, 0 0 16px var(--primary-glow);
-      transform: translateY(-1px) scale(1.06);
+      box-shadow: 0 3px 0 #05070a, 0 0 18px var(--primary-glow);
     }
 
     .hud-input {
-      background: linear-gradient(180deg, #090b10 0%, #141924 100%);
-      border: 1px solid #495670;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, #07090e 0%, #131823 100%);
+      border: 1px solid #52617d;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .hud-input:focus {
       border-color: var(--primary);
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 16px var(--primary-glow);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.95), 0 0 18px var(--primary-glow);
       outline: none;
     }
     .core-emblem {
       background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--primary) 55%, #0f172a 100%);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 5px 0 #06080c, 0 0 26px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 5px 0 #05070a, 0 0 28px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.75);
     }
     .hud-dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 9999px;
       background: var(--primary);
       box-shadow: 0 0 14px var(--primary);
@@ -260,7 +247,7 @@
 </head>
 <body>
   <canvas id="webgl-bg"></canvas>
-  <div class="cyber-vignette"></div>
+  <div class="depth-vignette"></div>
 
   <!-- Telemetry Strip -->
   <div class="telemetry-strip text-xs sm:text-sm font-mono text-gray-200 px-3 sm:px-5 py-2">
@@ -268,7 +255,7 @@
       <div class="flex items-center gap-2.5 sm:gap-4">
         <span class="inline-flex items-center gap-2">
           <span class="hud-dot"></span>
-          <span id="hudSystemMode" class="font-cyber font-bold tracking-wider text-white text-xs sm:text-sm">CYBER-METAL HUD // ONLINE</span>
+          <span id="hudSystemMode" class="font-cyber font-bold tracking-wider text-white text-xs sm:text-sm">3D METAL BAY // ONLINE</span>
         </span>
         <span class="text-gray-500">|</span>
         <span class="font-bold">SAVED: <strong id="hudFavCounter" class="text-amber-300 text-sm">0</strong></span>
@@ -277,7 +264,7 @@
       </div>
       <div class="flex items-center gap-2.5 sm:gap-3">
         <span id="hudClock" class="text-gray-200 font-bold">00:00:00</span>
-        <button onclick="toggleSound()" id="soundToggleBtn" class="px-3 py-1 rounded-lg bg-black/75 border border-gray-500 text-xs font-bold hover:border-white">🔊 SFX ON</button>
+        <button onclick="toggleSound()" id="soundToggleBtn" class="px-3 py-1 rounded-lg bg-black/80 border border-gray-500 text-xs font-bold hover:border-white">🔊 SFX ON</button>
       </div>
     </div>
   </div>
@@ -286,10 +273,10 @@
   <header class="hud-header">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl core-emblem flex items-center justify-center font-black text-white text-xl sm:text-2xl">⚡</div>
+        <div class="w-12 h-12 rounded-2xl core-emblem flex items-center justify-center font-black text-white text-2xl">⚡</div>
         <div>
-          <span class="font-cyber text-2xl sm:text-3xl font-black tracking-wider text-white">CLAUDE<span class="text-slate-300">HUB</span></span>
-          <span id="syncStatusBadge" class="mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/70 border border-gray-500 text-gray-200 font-bold">💾 שמירה מקומית</span>
+          <span class="font-cyber text-2xl sm:text-4xl font-black tracking-wider text-white">CLAUDE<span class="text-slate-300">HUB</span></span>
+          <span id="syncStatusBadge" class="mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/75 border border-gray-500 text-gray-200 font-bold">💾 שמירה מקומית</span>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-start sm:justify-end">
@@ -297,25 +284,23 @@
         <button onclick="playHudClick();openTokenModal()" id="tokenBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">🔑 טוקן GitHub</button>
         <button onclick="playHudClick();manualCloudSync()" id="syncNowBtn" class="hidden u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-300">🔄 סנכרן</button>
         <button onclick="playHudClick();toggleFavView()" id="favBtn" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-300">★ שמורים (<span id="favCount">0</span>)</button>
-        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬇ ייצוא</button>
-        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬆ ייבוא</button>
+        <button onclick="playHudClick();exportFavorites()" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬇ ייצוא</button>
+        <button onclick="playHudClick();document.getElementById('importFileInput').click()" class="u-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-100">⬆ ייבוא</button>
         <input id="importFileInput" type="file" accept=".json,application/json" onchange="importFavorites(event)" class="hidden" />
       </div>
     </div>
   </header>
 
-  <!-- Main Metal Control Plate -->
+  <!-- Main Heavy Metal Plate -->
   <main class="max-w-7xl mx-auto px-3 sm:px-5 py-6 sm:py-8 relative z-10">
-    <section class="metal-plate p-4 sm:p-7 mb-7 sm:mb-8">
+    <section class="heavy-plate p-4 sm:p-7 mb-8">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-white drop-shadow">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
-        <span class="text-xs sm:text-sm text-gray-300 font-medium">לחיצה חוזרת על נושא מבטלת בחירה • לחץ על <span class="inline-block px-2 py-0.5 rounded-full bg-gray-800 border border-gray-400 font-cyber font-bold text-white">?</span> להסבר</span>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-white drop-shadow">🎯 מאתר ושולח פרויקטים ל-Claude</h1>
+        <span class="text-xs sm:text-sm text-gray-300 font-medium">אריחי מתכת 3D אינטראקטיביים • לחץ על <span class="inline-block px-2 py-0.5 rounded-full bg-gray-800 border border-gray-400 font-cyber font-bold text-white">?</span> להסבר</span>
       </div>
 
-      <!-- Topics Bar -->
       <div id="topicsBar" class="flex flex-wrap gap-2.5 sm:gap-3 mb-6"></div>
 
-      <!-- Search Controls -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
         <input id="kwInput" type="text" onkeydown="if(event.key==='Enter') searchRepos(1)" placeholder="חיפוש חופשי (תבנית אוטומטית)" class="hud-input lg:col-span-2 px-4 py-3.5 rounded-xl text-base text-white font-medium" />
         <select id="langSelect" class="hud-input px-3.5 py-3.5 rounded-xl text-base text-white font-medium">
@@ -340,7 +325,6 @@
         </select>
       </div>
 
-      <!-- Action Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-gray-600/70">
         <div class="flex items-center gap-2.5">
           <label class="flex items-center gap-2.5 text-sm sm:text-base font-bold text-gray-100 cursor-pointer">
@@ -362,7 +346,7 @@
 
   <!-- README Modal -->
   <div id="readmeModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="metal-plate max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+    <div class="heavy-plate max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-gray-600 flex justify-between items-center">
         <h3 id="mTitle" class="font-cyber font-bold text-base sm:text-xl text-white"></h3>
         <button onclick="playHudClick();document.getElementById('readmeModal').classList.add('hidden')" class="u-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-white">✕</button>
@@ -373,7 +357,7 @@
 
   <!-- Cloud Project Modal -->
   <div id="cloudProjectModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="metal-plate max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden p-5 sm:p-6">
+    <div class="heavy-plate max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden p-5 sm:p-6">
       <div class="flex justify-between items-center gap-2 mb-3">
         <h3 id="cpTitle" class="font-cyber font-bold text-lg sm:text-2xl text-white">☁️ CLAUDE PROJECT SPEC</h3>
         <button onclick="playHudClick();document.getElementById('cloudProjectModal').classList.add('hidden')" class="u-btn px-3.5 py-1.5 rounded-lg text-sm font-bold text-white">✕</button>
@@ -389,7 +373,7 @@
 
   <!-- Token & Cloud Sync Modal -->
   <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="metal-plate max-w-lg w-full p-5 sm:p-6">
+    <div class="heavy-plate max-w-lg w-full p-5 sm:p-6">
       <div class="flex justify-between items-center mb-3">
         <h3 class="font-cyber font-bold text-lg sm:text-xl text-white">☁️ GITHUB GIST TOKEN</h3>
         <button onclick="playHudClick();document.getElementById('tokenModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
@@ -411,7 +395,7 @@
 
   <!-- Help Drawer Modal -->
   <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="metal-plate max-w-lg w-full p-5 sm:p-6">
+    <div class="heavy-plate max-w-lg w-full p-5 sm:p-6">
       <div class="flex justify-between items-center mb-3">
         <h3 id="helpTitle" class="font-bold text-lg sm:text-xl text-white"></h3>
         <button onclick="playHudClick();document.getElementById('helpModal').classList.add('hidden')" class="u-btn px-3 py-1 rounded-lg text-sm text-white">✕</button>
@@ -424,16 +408,20 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3.5 rounded-xl metal-plate text-sm font-bold text-white border border-emerald-400 max-w-[92vw] text-center"></div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3.5 rounded-xl heavy-plate text-sm font-bold text-white border border-emerald-400 max-w-[92vw] text-center"></div>
 
   <script>
     let isT1000 = false;
+    let activeAccentHex = 0xff3b30;
+
     function toggleHudTheme() {
       isT1000 = !isT1000;
+      activeAccentHex = isT1000 ? 0x00d2ff : 0xff3b30;
       document.body.classList.toggle('theme-t1000', isT1000);
       document.getElementById('hudThemeBtn').textContent = isT1000 ? '💧 T-1000 CYAN' : '🤖 T-800 RED';
-      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 LIQUID // ONLINE' : 'CYBER-METAL HUD // ONLINE';
-      if (window.updateThreeColor) window.updateThreeColor(isT1000 ? 0x00d2ff : 0xff3b30);
+      document.getElementById('hudSystemMode').textContent = isT1000 ? 'T-1000 METAL // ONLINE' : '3D METAL BAY // ONLINE';
+      if (window.updateSceneAccent) window.updateSceneAccent(activeAccentHex);
+      renderCards(favMode ? favorites : currentRepos);
     }
 
     setInterval(() => {
@@ -447,43 +435,142 @@
       soundEnabled = !soundEnabled;
       document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
     }
-    function playHudClick(freq = 660) {
+    function playHudClick(freq = 680) {
       if (!soundEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, audioCtx.currentTime + 0.055);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.065);
+        osc.stop(audioCtx.currentTime + 0.06);
       } catch (e) {}
     }
 
-    (function initThree() {
+    // יצירת מפות חומר של מתכת מוברשת עם חספוס וצללים (Roughness / Bump)
+    function createBrushedMetalMaps() {
+      const size = 256;
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 900; i++) {
+        const y = Math.random() * size;
+        const x = Math.random() * size;
+        const len = 20 + Math.random() * 90;
+        const v = 90 + Math.floor(Math.random() * 110);
+        bCtx.strokeStyle = `rgba(${v},${v},${v},0.35)`;
+        bCtx.lineWidth = 1;
+        bCtx.beginPath();
+        bCtx.moveTo(x, y);
+        bCtx.lineTo(x + len, y);
+        bCtx.stroke();
+      }
+
+      const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+      bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+      bumpTex.repeat.set(2, 2);
+      return { bumpTex };
+    }
+
+    const metalMaps = createBrushedMetalMaps();
+
+    // סצנת רקע תלת-ממדית עמוקה עם מבנים, תאורה וצללים (ללא רשת משולשים פשוטה)
+    (function initBackdropScene() {
       try {
         const canvas = document.getElementById('webgl-bg');
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 6, 18);
+        scene.fog = new THREE.FogExp2(0x040507, 0.026);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.set(0, 7.5, 22);
         camera.lookAt(0, 0, 0);
 
-        let gridMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, wireframe: true, transparent: true, opacity: 0.16 });
-        const geo = new THREE.PlaneGeometry(70, 70, 32, 32);
-        const mesh = new THREE.Mesh(geo, gridMat);
-        mesh.rotation.x = -Math.PI / 2.3;
-        scene.add(mesh);
+        const ambient = new THREE.AmbientLight(0x283044, 1.1);
+        scene.add(ambient);
 
-        window.updateThreeColor = (hex) => { gridMat.color.setHex(hex); };
+        const dirLight = new THREE.DirectionalLight(0xdbeafe, 2.2);
+        dirLight.position.set(12, 18, 14);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        const pointLight = new THREE.PointLight(activeAccentHex, 3.2, 35);
+        pointLight.position.set(-6, 5, 8);
+        scene.add(pointLight);
+
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0x11151e,
+          metalness: 0.85,
+          roughness: 0.36,
+          bumpMap: metalMaps.bumpTex,
+          bumpScale: 0.04
+        });
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(65, 1.2, 65), floorMat);
+        floor.position.set(0, -5.5, 0);
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // מבנים תלת-ממדיים כבדים ברקע (קורות ולוחות מתכת בעלי עובי ושיפוע)
+        const pillarMat = new THREE.MeshStandardMaterial({
+          color: 0x1e2533,
+          metalness: 0.88,
+          roughness: 0.28,
+          bumpMap: metalMaps.bumpTex,
+          bumpScale: 0.05
+        });
+
+        const pillars = [];
+        const shape = new THREE.Shape();
+        shape.moveTo(-1.4, -2.2);
+        shape.lineTo(1.4, -2.2);
+        shape.lineTo(1.8, 2.2);
+        shape.lineTo(-1.8, 2.2);
+        shape.closePath();
+
+        const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.85,
+          bevelEnabled: true,
+          bevelSegments: 3,
+          steps: 1,
+          bevelSize: 0.12,
+          bevelThickness: 0.12
+        });
+
+        for (let i = -3; i <= 3; i++) {
+          const mesh = new THREE.Mesh(extrudeGeo, pillarMat);
+          mesh.position.set(i * 5.2, -1.2, -9 - Math.abs(i) * 1.4);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          scene.add(mesh);
+          pillars.push({ mesh, baseY: mesh.position.y, phase: i * 0.8 });
+        }
+
+        window.updateSceneAccent = (hex) => {
+          pointLight.color.setHex(hex);
+        };
+
+        let pointerX = 0, pointerY = 0;
+        window.addEventListener('pointermove', (e) => {
+          pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+          pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
 
         window.addEventListener('resize', () => {
           camera.aspect = window.innerWidth / window.innerHeight;
@@ -491,16 +578,160 @@
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        let t = 0;
-        function animate() {
-          requestAnimationFrame(animate);
-          t += 0.008;
-          mesh.position.z = (t * 4) % 2.18;
+        let clockTime = 0;
+        function animateBg() {
+          requestAnimationFrame(animateBg);
+          clockTime += 0.012;
+          pointLight.position.x = Math.sin(clockTime * 0.8) * 10;
+          pointLight.position.z = 6 + Math.cos(clockTime * 0.8) * 5;
+
+          pillars.forEach(p => {
+            p.mesh.position.y = p.baseY + Math.sin(clockTime + p.phase) * 0.25;
+            p.mesh.rotation.y = pointerX * 0.14 + Math.sin(clockTime * 0.4 + p.phase) * 0.08;
+          });
+
+          camera.position.x += (pointerX * 2.5 - camera.position.x) * 0.04;
+          camera.position.y += (7.5 - pointerY * 1.5 - camera.position.y) * 0.04;
+          camera.lookAt(0, 0, -2);
+
           renderer.render(scene, camera);
         }
-        animate();
+        animateBg();
       } catch (e) {}
     })();
+
+    // רינדור אריח פרויקט תלת-ממדי אמיתי (עובי, שיפוע קצוות, מתכת מוברשת, ברגים וצללים)
+    const activeTileCleanups = [];
+    function mount3DTileCanvas(containerEl, repo, index) {
+      try {
+        const width = containerEl.clientWidth || 320;
+        const height = containerEl.clientHeight || 168;
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        containerEl.innerHTML = '';
+        containerEl.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
+        camera.position.set(0, 0.4, 7.6);
+
+        const amb = new THREE.AmbientLight(0x334155, 1.25);
+        scene.add(amb);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+        keyLight.position.set(4.5, 5.5, 6.5);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        const rimLight = new THREE.PointLight(activeAccentHex, 3.0, 14);
+        rimLight.position.set(-3.2, 1.5, 3.2);
+        scene.add(rimLight);
+
+        // גוף אריח מתכת עם עובי ושיפוע קצוות (Extrude + Bevel)
+        const w = 2.55, h = 1.45, r = 0.14;
+        const tileShape = new THREE.Shape();
+        tileShape.moveTo(-w + r, -h);
+        tileShape.lineTo(w - r, -h);
+        tileShape.quadraticCurveTo(w, -h, w, -h + r);
+        tileShape.lineTo(w, h - r);
+        tileShape.quadraticCurveTo(w, h, w - r, h);
+        tileShape.lineTo(-w + r, h);
+        tileShape.quadraticCurveTo(-w, h, -w, h - r);
+        tileShape.lineTo(-w, -h + r);
+        tileShape.quadraticCurveTo(-w, -h, -w + r, -h);
+
+        const slabGeo = new THREE.ExtrudeGeometry(tileShape, {
+          depth: 0.36,
+          bevelEnabled: true,
+          bevelSegments: 4,
+          steps: 1,
+          bevelSize: 0.07,
+          bevelThickness: 0.07
+        });
+        slabGeo.center();
+
+        const slabMat = new THREE.MeshStandardMaterial({
+          color: 0x2c3547,
+          metalness: 0.9,
+          roughness: 0.27,
+          bumpMap: metalMaps.bumpTex,
+          bumpScale: 0.035
+        });
+
+        const tileGroup = new THREE.Group();
+        const slabMesh = new THREE.Mesh(slabGeo, slabMat);
+        slabMesh.castShadow = true;
+        slabMesh.receiveShadow = true;
+        tileGroup.add(slabMesh);
+
+        // ברגים מתכתיים בולטים ב-4 הפינות
+        const boltGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.09, 12);
+        boltGeo.rotateX(Math.PI / 2);
+        const boltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.95, roughness: 0.18 });
+        const corners = [[-w + 0.32, h - 0.32], [w - 0.32, h - 0.32], [-w + 0.32, -h + 0.32], [w - 0.32, -h + 0.32]];
+        corners.forEach(([cx, cy]) => {
+          const bolt = new THREE.Mesh(boltGeo, boltMat);
+          bolt.position.set(cx, cy, 0.26);
+          bolt.castShadow = true;
+          tileGroup.add(bolt);
+        });
+
+        // פס אנרגיה/סטטוס תלת-ממדי משובץ בחזית האריח
+        const barGeo = new THREE.BoxGeometry(w * 1.35, 0.14, 0.08);
+        const barMat = new THREE.MeshStandardMaterial({
+          color: activeAccentHex,
+          emissive: activeAccentHex,
+          emissiveIntensity: 0.75,
+          metalness: 0.4,
+          roughness: 0.2
+        });
+        const statusBar = new THREE.Mesh(barGeo, barMat);
+        statusBar.position.set(0, -0.78, 0.25);
+        tileGroup.add(statusBar);
+
+        scene.add(tileGroup);
+
+        let targetRotX = 0.08;
+        let targetRotY = -0.12 + (index % 3 - 1) * 0.06;
+
+        const onMove = (e) => {
+          const rect = containerEl.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1;
+          targetRotY = nx * 0.48;
+          targetRotX = -ny * 0.36;
+          rimLight.position.x = nx * 3.5;
+          rimLight.position.y = -ny * 2.5;
+        };
+        const onLeave = () => {
+          targetRotX = 0.08;
+          targetRotY = -0.12;
+        };
+        containerEl.parentElement.addEventListener('pointermove', onMove);
+        containerEl.parentElement.addEventListener('pointerleave', onLeave);
+
+        let rafId = 0;
+        let t = index * 0.7;
+        function renderTile() {
+          rafId = requestAnimationFrame(renderTile);
+          t += 0.015;
+          tileGroup.rotation.x += (targetRotX + Math.sin(t * 0.7) * 0.03 - tileGroup.rotation.x) * 0.12;
+          tileGroup.rotation.y += (targetRotY + Math.cos(t * 0.5) * 0.04 - tileGroup.rotation.y) * 0.12;
+          renderer.render(scene, camera);
+        }
+        renderTile();
+
+        activeTileCleanups.push(() => {
+          cancelAnimationFrame(rafId);
+          containerEl.parentElement?.removeEventListener('pointermove', onMove);
+          containerEl.parentElement?.removeEventListener('pointerleave', onLeave);
+          renderer.dispose();
+        });
+      } catch (e) {}
+    }
 
     const TOPICS = [
       { id: 'mcp', label: '🔌 שרתי MCP', query: 'mcp server claude', help: 'Model Context Protocol (MCP) הוא תקן פתוח המאפשר ל-Claude להתחבר ישירות לכלים, מסדי נתונים, מערכת הקבצים ו-APIs חיצוניים בצורה מאובטחת.' },
@@ -595,7 +826,7 @@
         syncBtn.classList.remove('hidden');
       } else {
         badge.textContent = '💾 שמירה מקומית';
-        badge.className = 'mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/70 border border-gray-500 text-gray-200 font-bold';
+        badge.className = 'mr-2 text-xs sm:text-sm px-3 py-1 rounded-full bg-black/75 border border-gray-500 text-gray-200 font-bold';
         syncBtn.classList.add('hidden');
       }
     }
@@ -806,26 +1037,33 @@
     }
 
     function renderCards(repos) {
+      while (activeTileCleanups.length) {
+        const fn = activeTileCleanups.pop();
+        if (typeof fn === 'function') fn();
+      }
+
       const grid = document.getElementById('grid');
       if (!repos.length) {
         grid.innerHTML = '<div class="col-span-full text-center text-gray-300 text-lg py-12">לא נמצאו מאגרים להצגה.</div>';
         return;
       }
-      grid.innerHTML = repos.map(r => {
+
+      grid.innerHTML = repos.map((r, idx) => {
         const isFav = favorites.some(f => f.full_name === r.full_name);
-        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/70 border border-gray-600 text-xs font-mono font-bold text-gray-200">${escapeHtml(t)}</span>`).join('');
+        const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/75 border border-gray-600 text-xs font-mono font-bold text-gray-200">${escapeHtml(t)}</span>`).join('');
+        const canvasId = `tile-3d-${idx}`;
         return `
-          <article class="metal-tile p-5 sm:p-6 flex flex-col justify-between" onmousemove="const rect=this.getBoundingClientRect();this.style.setProperty('--mx',(event.clientX-rect.left)+'px');this.style.setProperty('--my',(event.clientY-rect.top)+'px')">
-            <div class="tile-specular"></div>
-            <div class="relative z-10">
-              <div class="flex items-start justify-between gap-2 mb-3">
-                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-cyber font-bold text-base sm:text-lg text-white hover:underline break-all leading-snug" dir="ltr">${escapeHtml(r.full_name)}</a>
+          <article class="tile-3d-shell p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div id="${canvasId}" class="tile-canvas-wrap mb-4"></div>
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <a href="${r.html_url}" target="_blank" rel="noopener" class="font-cyber font-bold text-base sm:text-xl text-white hover:underline break-all leading-snug" dir="ltr">${escapeHtml(r.full_name)}</a>
                 <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-2xl leading-none ${isFav ? 'text-amber-400' : 'text-gray-400 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
               </div>
               <p class="text-sm sm:text-base text-gray-200 leading-relaxed mb-4 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
               <div class="flex flex-wrap gap-1.5 mb-5">${topics}</div>
             </div>
-            <div class="relative z-10 pt-4 border-t border-gray-600/80">
+            <div class="pt-4 border-t border-gray-600/80">
               <div class="flex items-center justify-between text-xs sm:text-sm font-mono font-bold text-gray-300 mb-3.5">
                 <span>★ ${r.stargazers_count.toLocaleString()}</span>
                 <span>${escapeHtml(r.language || 'N/A')}</span>
@@ -839,6 +1077,11 @@
           </article>
         `;
       }).join('');
+
+      repos.forEach((r, idx) => {
+        const el = document.getElementById(`tile-3d-${idx}`);
+        if (el) mount3DTileCanvas(el, r, idx);
+      });
     }
 
     async function viewReadme(fullName) {
