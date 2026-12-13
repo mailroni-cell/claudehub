@@ -64,7 +64,6 @@
       background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.015) 0%, rgba(0,0,0,0.35) 62%, rgba(0,0,0,0.86) 100%);
     }
 
-    /* פלטת מתכת מרכזית עם קו תחתון ברור ודופן עבה */
     .heavy-plate {
       position: relative;
       background:
@@ -84,10 +83,9 @@
         inset 0 -4px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* אריח פלטת מתכת ללא מסגרת חיצונית מלאכותית: הגוף והקו התחתון מדברים ישירות */
     .cut-metal-tile {
       position: relative;
-      min-height: 410px;
+      min-height: 430px;
       border-radius: 16px;
       overflow: hidden;
       border-bottom: 3px solid #b6c4dc;
@@ -145,7 +143,6 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.92);
     }
 
-    /* כפתורים מתכתיים עבים ומלוטשים עם קו תחתון בולט */
     .u-btn {
       position: relative;
       display: inline-flex;
@@ -467,7 +464,6 @@
       } catch (e) {}
     }
 
-    // טקסטורת מתכת קבועה ועדינה
     function createFineBrushedMetalTexture() {
       const size = 512;
       const canvas = document.createElement('canvas');
@@ -502,7 +498,6 @@
 
     const fineMetalTex = createFineBrushedMetalTexture();
 
-    // רקע תלת-ממדי דינמי ולא חזרתי על כל שטח המסך (זרימה אורגנית מתפתחת, עומק משתנה ותאורה דינמית)
     (function initEvolving3DField() {
       try {
         const canvas = document.getElementById('webgl-bg');
@@ -590,7 +585,6 @@
           requestAnimationFrame(evolveField);
           elapsed += 0.008;
 
-          // תנועה לא-מחזורית שמשתנה בהתמדה על פני כל המסך
           const warpX = Math.sin(elapsed * 0.61) * Math.cos(elapsed * 0.23) * 14;
           const warpY = Math.cos(elapsed * 0.47) * Math.sin(elapsed * 0.19) * 9;
           driftLightA.position.x += (warpX + pointerX * 8 - driftLightA.position.x) * 0.03;
@@ -621,12 +615,11 @@
       } catch (e) {}
     })();
 
-    // פלטת מתכת ללא מסגרת מלבנית שמסביב, ומסמרות מובלטות בפינות הנראות
     const activeTileCleanups = [];
     function mountCutMetalPlate(bgEl, cardEl) {
       try {
         const width = cardEl.clientWidth || 340;
-        const height = cardEl.clientHeight || 410;
+        const height = cardEl.clientHeight || 430;
         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -694,7 +687,6 @@
         const plateMesh = new THREE.Mesh(plateGeo, plateMat);
         plateGroup.add(plateMesh);
 
-        // מסמרות מובלטות וברורות ב-4 הפינות הפנויות (מעל השם ומתחת לשורת הכפתורים)
         const rivetGeo = new THREE.SphereGeometry(0.15, 16, 12);
         const rivetMat = new THREE.MeshStandardMaterial({
           color: 0xe2ecfa,
@@ -839,6 +831,97 @@
     let currentRepos = [];
     let page = 1;
     let currentProjectFilename = 'claude-project-spec.md';
+
+    // מטמון תרגומים לעברית לפי שם מאגר
+    const translationCache = {};
+    const translatedState = {};
+
+    // שמירה על מונחים טכניים מדויקים בתרגום לעברית
+    const TECH_TERMS = [
+      'MCP', 'Model Context Protocol', 'Claude Code', 'Claude Desktop', 'Claude',
+      'Anthropic', 'CLI', 'API', 'APIs', 'SDK', 'JSON', 'YAML', 'Docker', 'Kubernetes',
+      'GitHub', 'Git', 'LLM', 'LLMs', 'RAG', 'Vector DB', 'TypeScript', 'JavaScript',
+      'Python', 'Rust', 'Kotlin', 'Jetpack Compose', 'Android', 'OAuth', 'Webhook', 'Webhooks'
+    ];
+
+    function protectTechTerms(text) {
+      const tokens = [];
+      let protectedText = text;
+      TECH_TERMS.forEach((term) => {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b${escaped}\\b`, 'g');
+        protectedText = protectedText.replace(regex, (match) => {
+          const idx = tokens.length;
+          tokens.push(match);
+          return `[[T${idx}]]`;
+        });
+      });
+      return { protectedText, tokens };
+    }
+
+    function restoreTechTerms(translated, tokens) {
+      let result = translated;
+      tokens.forEach((orig, idx) => {
+        const markerRegex = new RegExp(`\\[\\[\\s*T${idx}\\s*\\]\\]`, 'gi');
+        result = result.replace(markerRegex, orig);
+      });
+      return result.replace(/\s+/g, ' ').trim();
+    }
+
+    async function toggleTranslateDescription(idx, fullName) {
+      const descEl = document.getElementById(`desc-text-${idx}`);
+      const btnEl = document.getElementById(`trans-btn-${idx}`);
+      if (!descEl || !btnEl) return;
+
+      const repo = (favMode ? favorites : currentRepos)[idx];
+      const originalText = repo?.description || 'אין תיאור זמין למאגר זה.';
+
+      if (translatedState[fullName]) {
+        translatedState[fullName] = false;
+        descEl.textContent = originalText;
+        descEl.setAttribute('dir', 'auto');
+        btnEl.textContent = '🌐 תרגם לעברית';
+        btnEl.classList.remove('u-btn-active');
+        return;
+      }
+
+      if (translationCache[fullName]) {
+        translatedState[fullName] = true;
+        descEl.textContent = translationCache[fullName];
+        descEl.setAttribute('dir', 'rtl');
+        btnEl.textContent = '🌐 הצג מקור';
+        btnEl.classList.add('u-btn-active');
+        return;
+      }
+
+      btnEl.textContent = '⏳ מתרגם...';
+      btnEl.disabled = true;
+
+      try {
+        const { protectedText, tokens } = protectTechTerms(originalText);
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=he&dt=t&q=${encodeURIComponent(protectedText)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('שגיאת חיבור לשירות התרגום');
+        const data = await res.json();
+
+        const rawTranslated = (data[0] || []).map(chunk => chunk[0] || '').join('');
+        const cleanHebrew = restoreTechTerms(rawTranslated, tokens);
+
+        if (!cleanHebrew) throw new Error('לא התקבל תרגום');
+
+        translationCache[fullName] = cleanHebrew;
+        translatedState[fullName] = true;
+        descEl.textContent = cleanHebrew;
+        descEl.setAttribute('dir', 'rtl');
+        btnEl.textContent = '🌐 הצג מקור';
+        btnEl.classList.add('u-btn-active');
+      } catch (err) {
+        showToast('⚠️ לא ניתן לתרגם כרגע: ' + err.message);
+        btnEl.textContent = '🌐 תרגם לעברית';
+      } finally {
+        btnEl.disabled = false;
+      }
+    }
 
     function updateFavCounters() {
       document.getElementById('favCount').textContent = favorites.length;
@@ -1082,6 +1165,8 @@
 
       grid.innerHTML = repos.map((r, idx) => {
         const isFav = favorites.some(f => f.full_name === r.full_name);
+        const isTranslated = !!translatedState[r.full_name] && !!translationCache[r.full_name];
+        const shownDesc = isTranslated ? translationCache[r.full_name] : (r.description || 'אין תיאור זמין למאגר זה.');
         const topics = (r.topics || []).slice(0, 4).map(t => `<span class="px-2.5 py-1 rounded-lg bg-black/75 border border-gray-500/80 text-xs font-mono font-bold text-gray-100">${escapeHtml(t)}</span>`).join('');
         const cardId = `card-metal-${idx}`;
         const bgId = `bg-metal-${idx}`;
@@ -1094,7 +1179,14 @@
                   <a href="${r.html_url}" target="_blank" rel="noopener" class="font-cyber font-bold text-base sm:text-xl text-white hover:underline break-all leading-snug" dir="ltr">${escapeHtml(r.full_name)}</a>
                   <button onclick="playHudClick(820);toggleFavorite('${r.full_name}')" class="text-2xl leading-none ${isFav ? 'text-amber-400' : 'text-gray-300 hover:text-amber-300'}" title="שמור במועדפים">${isFav ? '★' : '☆'}</button>
                 </div>
-                <p class="text-sm sm:text-base text-gray-100 leading-relaxed mb-4 line-clamp-3">${escapeHtml(r.description || 'אין תיאור זמין למאגר זה.')}</p>
+                <p id="desc-text-${idx}" dir="${isTranslated ? 'rtl' : 'auto'}" class="text-sm sm:text-base text-gray-100 leading-relaxed mb-3 line-clamp-4">${escapeHtml(shownDesc)}</p>
+                ${r.description ? `
+                  <div class="mb-3">
+                    <button id="trans-btn-${idx}" type="button" onclick="playHudClick(760);toggleTranslateDescription(${idx}, '${r.full_name}')" class="u-btn ${isTranslated ? 'u-btn-active' : ''} px-3 py-1.5 rounded-lg text-xs font-bold text-amber-200">
+                      ${isTranslated ? '🌐 הצג מקור' : '🌐 תרגם לעברית'}
+                    </button>
+                  </div>
+                ` : ''}
                 <div class="flex flex-wrap gap-1.5 mb-5">${topics}</div>
               </div>
               <div class="pt-4 pb-2 border-t border-gray-500/60">
