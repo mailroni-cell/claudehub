@@ -62,7 +62,6 @@
       background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.28) 65%, rgba(0,0,0,0.82) 100%);
     }
 
-    /* פלטת מתכת מרכזית מעוגלת ותלת-ממדית */
     .heavy-plate {
       position: relative;
       background:
@@ -81,7 +80,6 @@
         inset 0 -4px 10px rgba(0, 0, 0, 0.85);
     }
 
-    /* אריח מתכת מעוגל ותלת-ממדי ללא חיתוך זוויות וללא קו תחתון מנותק */
     .armor-tile {
       position: relative;
       min-height: 430px;
@@ -494,7 +492,6 @@
 
     const fineMetalTex = createFineBrushedMetalTexture();
 
-    // רקע תלת-ממדי עשיר, רציף, דינמי ולא חזרתי על כל שטח המסך
     (function initRich3DEnvironment() {
       try {
         const canvas = document.getElementById('webgl-bg');
@@ -534,7 +531,6 @@
           roughness: 0.24
         });
 
-        // מבנה תלת-ממדי מרובד: טבעות, גופים גאומטריים ולוחות צפים בעומק שונה
         const bgElements = [];
         const ringGeo = new THREE.TorusGeometry(13.5, 0.22, 16, 120);
         const ring1 = new THREE.Mesh(ringGeo, darkSteelMat);
@@ -551,7 +547,7 @@
         for (let i = 0; i < 36; i++) {
           const isPanel = i % 2 === 0;
           const mesh = new THREE.Mesh(isPanel ? panelGeo : strutGeo, isPanel ? darkSteelMat : accentSteelMat);
-          const angle = i * 2.39996; // זווית הזהב לפיזור אחיד ולא חזרתי
+          const angle = i * 2.39996;
           const radius = 6 + (i % 6) * 4.4;
           mesh.position.set(
             Math.cos(angle) * radius,
@@ -626,7 +622,7 @@
       } catch (e) {}
     })();
 
-    // פלטת מתכת מעוגלת באמת + מסמרות כבדות, גסות ומובלטות מעל הפלטה
+    // פלטת מתכת מעוגלת נקייה ללא ציורי מסמרות מיושנים שמכסים אלמנטים
     const activeTileCleanups = [];
     function mountRoundedHeavyMetalTile(bgEl, cardEl) {
       try {
@@ -665,7 +661,6 @@
         const h = frustumH * 0.485;
         const r = Math.min(0.46, w * 0.12, h * 0.12);
 
-        // מלבן מעוגל חלק ואמיתי
         const roundedShape = new THREE.Shape();
         roundedShape.moveTo(-w + r, -h);
         roundedShape.lineTo(w - r, -h);
@@ -699,47 +694,6 @@
         const tileGroup = new THREE.Group();
         const plateMesh = new THREE.Mesh(plateGeo, plateMat);
         tileGroup.add(plateMesh);
-
-        // מסמרות כבדות, גסות ומובלטות בפינות מעל פני הפלטה
-        const collarGeo = new THREE.CylinderGeometry(0.28, 0.31, 0.14, 20);
-        collarGeo.rotateX(Math.PI / 2);
-
-        const rivetHeadGeo = new THREE.SphereGeometry(0.23, 20, 16);
-        rivetHeadGeo.scale(1.05, 1.05, 0.78);
-
-        const collarMat = new THREE.MeshStandardMaterial({
-          color: 0x222938,
-          metalness: 0.88,
-          roughness: 0.35
-        });
-
-        const rivetHeadMat = new THREE.MeshStandardMaterial({
-          color: 0xeef5ff,
-          emissive: 0x3b4d6b,
-          emissiveIntensity: 0.55,
-          metalness: 0.92,
-          roughness: 0.2
-        });
-
-        const insetX = Math.min(0.46, w * 0.13);
-        const insetY = Math.min(0.42, h * 0.1);
-        const positions = [
-          [-w + insetX, h - insetY],
-          [w - insetX, h - insetY],
-          [-w + insetX, -h + insetY],
-          [w - insetX, -h + insetY]
-        ];
-
-        positions.forEach(([px, py]) => {
-          const collar = new THREE.Mesh(collarGeo, collarMat);
-          collar.position.set(px, py, 0.34);
-          tileGroup.add(collar);
-
-          const head = new THREE.Mesh(rivetHeadGeo, rivetHeadMat);
-          head.position.set(px, py, 0.44);
-          tileGroup.add(head);
-        });
-
         scene.add(tileGroup);
 
         let targetLightX = 0;
